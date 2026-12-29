@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyModOptionsOrganizer_Open>모드 옵션 정리</LillyModOptionsOrganizer_Open>
+  <LillyModOptionsOrganizer_OpenTooltip>설치된 모드의 설정 항목을 찾아 분류하고 관리합니다.</LillyModOptionsOrganizer_OpenTooltip>
+  <LillyModOptionsOrganizer_SearchLabel>검색 :</LillyModOptionsOrganizer_SearchLabel>
+  <LillyModOptionsOrganizer_GroupBy>그룹화</LillyModOptionsOrganizer_GroupBy>
+  <LillyModOptionsOrganizer_SortBy>정렬</LillyModOptionsOrganizer_SortBy>
+  <LillyModOptionsOrganizer_Density>카드</LillyModOptionsOrganizer_Density>
+  <LillyModOptionsOrganizer_SelectedCount>선택: {0}개</LillyModOptionsOrganizer_SelectedCount>
+  <LillyModOptionsOrganizer_Categories>카테고리</LillyModOptionsOrganizer_Categories>
+  <LillyModOptionsOrganizer_AllMods>전체 모드</LillyModOptionsOrganizer_AllMods>
+  <LillyModOptionsOrganizer_Favorites>즐겨찾기</LillyModOptionsOrganizer_Favorites>
+  <LillyModOptionsOrganizer_Recent>최근 사용</LillyModOptionsOrganizer_Recent>
+  <LillyModOptionsOrganizer_Uncategorized>미분류</LillyModOptionsOrganizer_Uncategorized>
+  <LillyModOptionsOrganizer_Hidden>숨김</LillyModOptionsOrganizer_Hidden>
+  <LillyModOptionsOrganizer_AddCategory>+ 카테고리 추가</LillyModOptionsOrganizer_AddCategory>
+  <LillyModOptionsOrganizer_NoResults>검색 결과가 없습니다.</LillyModOptionsOrganizer_NoResults>
+  <LillyModOptionsOrganizer_VisibleCount>{1}개 중 {0}개 표시</LillyModOptionsOrganizer_VisibleCount>
+  <LillyModOptionsOrganizer_GroupNone>없음</LillyModOptionsOrganizer_GroupNone>
+  <LillyModOptionsOrganizer_GroupAuthor>제작자</LillyModOptionsOrganizer_GroupAuthor>
+  <LillyModOptionsOrganizer_GroupSource>출처</LillyModOptionsOrganizer_GroupSource>
+  <LillyModOptionsOrganizer_GroupTag>태그</LillyModOptionsOrganizer_GroupTag>
+  <LillyModOptionsOrganizer_SortManual>수동</LillyModOptionsOrganizer_SortManual>
+  <LillyModOptionsOrganizer_SortName>이름순</LillyModOptionsOrganizer_SortName>
+  <LillyModOptionsOrganizer_SortAuthor>제작자순</LillyModOptionsOrganizer_SortAuthor>
+  <LillyModOptionsOrganizer_SortRecent>최근 사용순</LillyModOptionsOrganizer_SortRecent>
+  <LillyModOptionsOrganizer_DensitySpacious>넓게</LillyModOptionsOrganizer_DensitySpacious>
+  <LillyModOptionsOrganizer_DensityNormal>보통</LillyModOptionsOrganizer_DensityNormal>
+  <LillyModOptionsOrganizer_DensityCompact>촘촘하게</LillyModOptionsOrganizer_DensityCompact>
+  <LillyModOptionsOrganizer_NoTag>태그 없음</LillyModOptionsOrganizer_NoTag>
+  <LillyModOptionsOrganizer_OpenSettings>모드 설정 열기</LillyModOptionsOrganizer_OpenSettings>
+  <LillyModOptionsOrganizer_ToggleFavorite>즐겨찾기 전환</LillyModOptionsOrganizer_ToggleFavorite>
+  <LillyModOptionsOrganizer_Rename>표시 이름 변경</LillyModOptionsOrganizer_Rename>
+  <LillyModOptionsOrganizer_AddToCategory>카테고리에 추가</LillyModOptionsOrganizer_AddToCategory>
+  <LillyModOptionsOrganizer_MoveToCategory>카테고리 이동</LillyModOptionsOrganizer_MoveToCategory>
+  <LillyModOptionsOrganizer_RemoveFromCategory>현재 카테고리에서 제거</LillyModOptionsOrganizer_RemoveFromCategory>
+  <LillyModOptionsOrganizer_ManageTags>태그 지정</LillyModOptionsOrganizer_ManageTags>
+  <LillyModOptionsOrganizer_ManageTagDefinitions>태그 관리</LillyModOptionsOrganizer_ManageTagDefinitions>
+  <LillyModOptionsOrganizer_ToggleHidden>숨김 전환</LillyModOptionsOrganizer_ToggleHidden>
+  <LillyModOptionsOrganizer_AddChildCategory>하위 카테고리 추가</LillyModOptionsOrganizer_AddChildCategory>
+  <LillyModOptionsOrganizer_RenameCategory>카테고리 이름 변경</LillyModOptionsOrganizer_RenameCategory>
+  <LillyModOptionsOrganizer_DeleteCategory>카테고리 삭제</LillyModOptionsOrganizer_DeleteCategory>
+  <LillyModOptionsOrganizer_DeleteCategoryConfirm>'{0}' 카테고리를 삭제할까요? 하위 카테고리는 상위로 이동하고 모드 소속은 제거됩니다.</LillyModOptionsOrganizer_DeleteCategoryConfirm>
+  <LillyModOptionsOrganizer_AddCategoryTitle>카테고리 추가</LillyModOptionsOrganizer_AddCategoryTitle>
+  <LillyModOptionsOrganizer_RenameCategoryTitle>카테고리 이름 변경</LillyModOptionsOrganizer_RenameCategoryTitle>
+  <LillyModOptionsOrganizer_RenameTitle>설정 표시 이름 변경</LillyModOptionsOrganizer_RenameTitle>
+  <LillyModOptionsOrganizer_DuplicateCategory>같은 위치에 동일한 이름의 카테고리가 있습니다.</LillyModOptionsOrganizer_DuplicateCategory>
+  <LillyModOptionsOrganizer_NoCategories>먼저 카테고리를 만드세요.</LillyModOptionsOrganizer_NoCategories>
+  <LillyModOptionsOrganizer_Confirm>확인</LillyModOptionsOrganizer_Confirm>
+  <LillyModOptionsOrganizer_Cancel>취소</LillyModOptionsOrganizer_Cancel>
+  <LillyModOptionsOrganizer_EmptyName>이름을 입력하세요.</LillyModOptionsOrganizer_EmptyName>
+</LanguageData>
