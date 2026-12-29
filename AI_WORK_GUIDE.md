@@ -6,7 +6,7 @@
 - Project: `Source/Lilly.ModOptionsOrganizer.csproj`
 - Output: `Assemblies/Lilly.ModOptionsOrganizer.dll`
 - .NET SDK: 10 or newer
-- Build dependency: Lilly-Framework (the matching Framework feature branch is built before Organizer)
+- Build dependency: Lilly-Framework (the Framework main branch is built before Organizer)
 
 ## Responsibility
 - Do not replace or rewrite the vanilla Mod Options dialog or individual mod settings windows.
