@@ -5,6 +5,13 @@
   <LillyModOptionsOrganizer_SearchLabel>검색 :</LillyModOptionsOrganizer_SearchLabel>
   <LillyModOptionsOrganizer_GroupBy>그룹화</LillyModOptionsOrganizer_GroupBy>
   <LillyModOptionsOrganizer_SortBy>정렬</LillyModOptionsOrganizer_SortBy>
+  <LillyModOptionsOrganizer_TagFilter>태그</LillyModOptionsOrganizer_TagFilter>
+  <LillyModOptionsOrganizer_TagFilterAll>전체</LillyModOptionsOrganizer_TagFilterAll>
+  <LillyModOptionsOrganizer_TagFilterAnySelected>하나 이상</LillyModOptionsOrganizer_TagFilterAnySelected>
+  <LillyModOptionsOrganizer_TagFilterAllSelected>모두</LillyModOptionsOrganizer_TagFilterAllSelected>
+  <LillyModOptionsOrganizer_TagFilterClear>태그 필터 해제</LillyModOptionsOrganizer_TagFilterClear>
+  <LillyModOptionsOrganizer_TagFilterAny>선택 태그 중 하나 이상 일치 (OR)</LillyModOptionsOrganizer_TagFilterAny>
+  <LillyModOptionsOrganizer_TagFilterAllMode>선택 태그 모두 일치 (AND)</LillyModOptionsOrganizer_TagFilterAllMode>
   <LillyModOptionsOrganizer_Density>카드</LillyModOptionsOrganizer_Density>
   <LillyModOptionsOrganizer_SelectedCount>선택: {0}개</LillyModOptionsOrganizer_SelectedCount>
   <LillyModOptionsOrganizer_Categories>카테고리</LillyModOptionsOrganizer_Categories>

@@ -22,6 +22,7 @@
 - Cards support left-click to open existing settings, right-click management, Ctrl/Shift selection, and drag/drop to category membership.
 - Default drop adds membership; Shift-drop moves the mod to the target category. One mod can retain multiple category memberships.
 - Group sections can collapse independently. Search, grouping, sort, and card density are separate controls.
+- Tag filtering is independent from grouping and supports FrameworkTagFilterMode.Any/All (OR/AND).
 
 ## Build
 Run `Build.bat` on Windows with .NET SDK 10. The sibling `Lilly-Framework` mod must provide `Assemblies/Lilly.Framework.dll`. The game path is resolved relative to the mod root; never hardcode a user drive.

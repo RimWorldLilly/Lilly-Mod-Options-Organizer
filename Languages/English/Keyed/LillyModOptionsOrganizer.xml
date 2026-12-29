@@ -5,6 +5,13 @@
   <LillyModOptionsOrganizer_SearchLabel>Search:</LillyModOptionsOrganizer_SearchLabel>
   <LillyModOptionsOrganizer_GroupBy>Group</LillyModOptionsOrganizer_GroupBy>
   <LillyModOptionsOrganizer_SortBy>Sort</LillyModOptionsOrganizer_SortBy>
+  <LillyModOptionsOrganizer_TagFilter>Tags</LillyModOptionsOrganizer_TagFilter>
+  <LillyModOptionsOrganizer_TagFilterAll>All</LillyModOptionsOrganizer_TagFilterAll>
+  <LillyModOptionsOrganizer_TagFilterAnySelected>Match any</LillyModOptionsOrganizer_TagFilterAnySelected>
+  <LillyModOptionsOrganizer_TagFilterAllSelected>Match all</LillyModOptionsOrganizer_TagFilterAllSelected>
+  <LillyModOptionsOrganizer_TagFilterClear>Clear tag filter</LillyModOptionsOrganizer_TagFilterClear>
+  <LillyModOptionsOrganizer_TagFilterAny>Match any selected tag (OR)</LillyModOptionsOrganizer_TagFilterAny>
+  <LillyModOptionsOrganizer_TagFilterAllMode>Match all selected tags (AND)</LillyModOptionsOrganizer_TagFilterAllMode>
   <LillyModOptionsOrganizer_Density>Cards</LillyModOptionsOrganizer_Density>
   <LillyModOptionsOrganizer_SelectedCount>Selected: {0}</LillyModOptionsOrganizer_SelectedCount>
   <LillyModOptionsOrganizer_Categories>Categories</LillyModOptionsOrganizer_Categories>

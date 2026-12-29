@@ -102,7 +102,7 @@ namespace Lilly.ModOptionsOrganizer
             const float refreshWidth = 32f;
             const float gap = 5f;
             float searchWidth = Mathf.Min(390f, Mathf.Max(150f,
-                inner.width - 49f - choiceWidth * 3f - refreshWidth - gap * 4f));
+                inner.width - 49f - choiceWidth * 4f - refreshWidth - gap * 5f));
 
             Widgets.Label(new Rect(inner.x, inner.y + 3f, 48f, 25f),
                 "LillyModOptionsOrganizer_SearchLabel".Translate());
@@ -113,6 +113,10 @@ namespace Lilly.ModOptionsOrganizer
             ToolbarButton(new Rect(x, inner.y + 1f, choiceWidth, 28f),
                 "LillyModOptionsOrganizer_GroupBy".Translate() + ": " + GroupLabel(settings.GroupMode),
                 OpenGroupMenu);
+            x += choiceWidth + gap;
+            ToolbarButton(new Rect(x, inner.y + 1f, choiceWidth, 28f),
+                "LillyModOptionsOrganizer_TagFilter".Translate() + ": " + TagFilterSummary(),
+                OpenTagFilterMenu);
             x += choiceWidth + gap;
             ToolbarButton(new Rect(x, inner.y + 1f, choiceWidth, 28f),
                 "LillyModOptionsOrganizer_SortBy".Translate() + ": " + SortLabel(settings.SortMode),
@@ -683,6 +687,53 @@ namespace Lilly.ModOptionsOrganizer
             });
         }
 
+        private string TagFilterSummary()
+        {
+            if (settings.SelectedTagFilterIds.Count == 0)
+                return "LillyModOptionsOrganizer_TagFilterAll".Translate();
+            return settings.SelectedTagFilterIds.Count + " / "
+                + (settings.TagFilterMode == FrameworkTagFilterMode.All
+                    ? "LillyModOptionsOrganizer_TagFilterAllSelected".Translate()
+                    : "LillyModOptionsOrganizer_TagFilterAnySelected".Translate());
+        }
+
+        private void OpenTagFilterMenu()
+        {
+            var options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption("LillyModOptionsOrganizer_TagFilterClear".Translate(), () =>
+                {
+                    settings.SelectedTagFilterIds.Clear();
+                    Save();
+                }),
+                new FloatMenuOption("LillyModOptionsOrganizer_TagFilterAny".Translate(), () =>
+                {
+                    settings.TagFilterMode = FrameworkTagFilterMode.Any;
+                    Save();
+                }),
+                new FloatMenuOption("LillyModOptionsOrganizer_TagFilterAllMode".Translate(), () =>
+                {
+                    settings.TagFilterMode = FrameworkTagFilterMode.All;
+                    Save();
+                })
+            };
+
+            foreach (FrameworkTagDefinition tag in settings.Tags.GetOrderedTags())
+            {
+                FrameworkTagDefinition captured = tag;
+                bool isSelected = settings.SelectedTagFilterIds.Contains(captured.Id, StringComparer.Ordinal);
+                string label = (isSelected ? "✓ " : string.Empty) + captured.Name;
+                options.Add(new FloatMenuOption(label, () =>
+                {
+                    if (!settings.SelectedTagFilterIds.Remove(captured.Id))
+                        settings.SelectedTagFilterIds.Add(captured.Id);
+                    Save();
+                }));
+            }
+
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
         private void OpenSortMenu()
         {
             Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
@@ -726,7 +777,8 @@ namespace Lilly.ModOptionsOrganizer
 
         private List<ModGroup> BuildGroups()
         {
-            List<InstalledOption> filtered = installed.Where(MatchesView).Where(MatchesSearch).ToList();
+            List<InstalledOption> filtered = installed.Where(MatchesView)
+                .Where(MatchesSearch).Where(MatchesTagFilter).ToList();
 
             switch (settings.SortMode)
             {
@@ -793,6 +845,14 @@ namespace Lilly.ModOptionsOrganizer
             if (selectedView == RecentView) return entry != null && !entry.LastOpenedUtc.NullOrEmpty();
             if (selectedView == UncategorizedView) return entry == null || entry.CategoryIds.Count == 0;
             return entry != null && entry.CategoryIds.Contains(selectedView, StringComparer.Ordinal);
+        }
+
+        private bool MatchesTagFilter(InstalledOption item)
+        {
+            return FrameworkTagFilter.Matches(
+                settings.TagAssignments.GetTagIds(item.PackageId),
+                settings.SelectedTagFilterIds,
+                settings.TagFilterMode);
         }
 
         private bool MatchesSearch(InstalledOption item)

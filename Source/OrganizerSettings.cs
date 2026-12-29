@@ -95,6 +95,8 @@ namespace Lilly.ModOptionsOrganizer
         public List<OrganizerModEntry> ModEntries = new List<OrganizerModEntry>();
         public FrameworkTagLibrary Tags = new FrameworkTagLibrary();
         public FrameworkTagAssignments TagAssignments = new FrameworkTagAssignments();
+        public List<string> SelectedTagFilterIds = new List<string>();
+        public FrameworkTagFilterMode TagFilterMode = FrameworkTagFilterMode.Any;
         public OrganizerGroupMode GroupMode = OrganizerGroupMode.Author;
         public OrganizerSortMode SortMode = OrganizerSortMode.Name;
         public OrganizerCardDensity CardDensity = OrganizerCardDensity.Normal;
@@ -110,6 +112,8 @@ namespace Lilly.ModOptionsOrganizer
             Scribe_Collections.Look(ref ModEntries, "modEntries", LookMode.Deep);
             Scribe_Deep.Look(ref Tags, "tags");
             Scribe_Deep.Look(ref TagAssignments, "tagAssignments");
+            Scribe_Collections.Look(ref SelectedTagFilterIds, "selectedTagFilterIds", LookMode.Value);
+            Scribe_Values.Look(ref TagFilterMode, "tagFilterMode", FrameworkTagFilterMode.Any);
             Scribe_Values.Look(ref GroupMode, "groupMode", OrganizerGroupMode.Author);
             Scribe_Values.Look(ref SortMode, "sortMode", OrganizerSortMode.Name);
             Scribe_Values.Look(ref CardDensity, "cardDensity", OrganizerCardDensity.Normal);
@@ -124,6 +128,7 @@ namespace Lilly.ModOptionsOrganizer
             CollapsedGroupKeys ??= new List<string>();
             Tags ??= new FrameworkTagLibrary();
             TagAssignments ??= new FrameworkTagAssignments();
+            SelectedTagFilterIds ??= new List<string>();
 
             Categories.RemoveAll(item => item == null);
             foreach (OrganizerCategory category in Categories)
@@ -165,6 +170,11 @@ namespace Lilly.ModOptionsOrganizer
 
             Tags.EnsureDefaults();
             TagAssignments.EnsureDefaults();
+            var selectedFilterSeen = new HashSet<string>(StringComparer.Ordinal);
+            SelectedTagFilterIds.RemoveAll(id => string.IsNullOrWhiteSpace(id)
+                || !selectedFilterSeen.Add(id) || Tags.Find(id) == null);
+            if (!Enum.IsDefined(typeof(FrameworkTagFilterMode), TagFilterMode))
+                TagFilterMode = FrameworkTagFilterMode.Any;
             if (!Enum.IsDefined(typeof(OrganizerGroupMode), GroupMode)) GroupMode = OrganizerGroupMode.Author;
             if (!Enum.IsDefined(typeof(OrganizerSortMode), SortMode)) SortMode = OrganizerSortMode.Name;
             if (!Enum.IsDefined(typeof(OrganizerCardDensity), CardDensity)) CardDensity = OrganizerCardDensity.Normal;
