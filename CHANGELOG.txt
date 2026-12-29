@@ -1,3 +1,6 @@
+v0.2.12
+- [수정/CI] GitHub Actions 빌드 동시성 그룹을 브랜치별 참조값으로 분리해 서로 다른 브랜치의 빌드가 불필요하게 대기하지 않도록 수정.
+
 v0.2.11
 - [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
 
