@@ -1,0 +1,93 @@
+name: Build Organizer
+
+on:
+  push:
+    branches:
+      - feature/initial-organizer
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lilly-mod-options-organizer-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out Organizer
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check out RimWorldModBase reference DLLs
+        uses: actions/checkout@v6
+        with:
+          repository: RimWorldLilly/RimWorldModBase
+          ref: master
+          path: .build/RimWorldModBase
+          sparse-checkout: dll
+          persist-credentials: false
+
+      - name: Check out Framework API branch
+        uses: actions/checkout@v6
+        with:
+          repository: RimWorldLilly/Lilly-Framework
+          ref: feature/reusable-tag-management
+          path: .build/Lilly-Framework
+          persist-credentials: false
+
+      - name: Set up .NET SDK 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build Framework dependency
+        shell: pwsh
+        run: |
+          $referenceRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase/dll"
+          $assemblyCSharp = Join-Path $referenceRoot "Assembly-CSharp.dll"
+          $unityStubs = Join-Path $referenceRoot "UnityStubs.dll"
+          $harmony = Join-Path $referenceRoot "0Harmony.dll"
+          foreach ($path in @($assemblyCSharp, $unityStubs, $harmony)) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Required RimWorld reference DLL is missing: $path"
+            }
+          }
+
+          dotnet build ".build/Lilly-Framework/Source/LillyFramework.csproj" --configuration Release --nologo "-p:RimWorldReferenceRoot=$referenceRoot" "-p:AssemblyCSharpPath=$assemblyCSharp" "-p:UnityStubsPath=$unityStubs" "-p:HarmonyPath=$harmony"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $frameworkDll = Join-Path $env:GITHUB_WORKSPACE ".build/Lilly-Framework/Assemblies/Lilly.Framework.dll"
+          if (-not (Test-Path -LiteralPath $frameworkDll -PathType Leaf)) {
+            throw "Framework build did not create: $frameworkDll"
+          }
+
+      - name: Build Organizer
+        shell: pwsh
+        run: |
+          $referenceRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase/dll"
+          $harmony = Join-Path $referenceRoot "0Harmony.dll"
+          $frameworkDll = Join-Path $env:GITHUB_WORKSPACE ".build/Lilly-Framework/Assemblies/Lilly.Framework.dll"
+          $outputPath = Join-Path $env:GITHUB_WORKSPACE "Assemblies"
+
+          dotnet build "Source/Lilly.ModOptionsOrganizer.csproj" --configuration Release --nologo "-p:GameRoot=$referenceRoot" "-p:HarmonyPath=$harmony" "-p:FrameworkPath=$frameworkDll" "-p:OutputPath=$outputPath"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $organizerDll = Join-Path $outputPath "Lilly.ModOptionsOrganizer.dll"
+          if (-not (Test-Path -LiteralPath $organizerDll -PathType Leaf)) {
+            throw "Organizer build did not create: $organizerDll"
+          }
+
+      - name: Upload Organizer DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lilly.ModOptionsOrganizer
+          path: Assemblies/Lilly.ModOptionsOrganizer.dll
+          if-no-files-found: error
+          retention-days: 30
