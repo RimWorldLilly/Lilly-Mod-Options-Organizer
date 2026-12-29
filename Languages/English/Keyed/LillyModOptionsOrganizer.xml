@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LillyModOptionsOrganizer_Open>Mod Options Organizer</LillyModOptionsOrganizer_Open>
+  <LillyModOptionsOrganizer_OpenTooltip>Browse and organize the settings provided by installed mods.</LillyModOptionsOrganizer_OpenTooltip>
+  <LillyModOptionsOrganizer_SearchLabel>Search:</LillyModOptionsOrganizer_SearchLabel>
+  <LillyModOptionsOrganizer_GroupBy>Group</LillyModOptionsOrganizer_GroupBy>
+  <LillyModOptionsOrganizer_SortBy>Sort</LillyModOptionsOrganizer_SortBy>
+  <LillyModOptionsOrganizer_TagFilter>Tags</LillyModOptionsOrganizer_TagFilter>
+  <LillyModOptionsOrganizer_TagFilterAll>All</LillyModOptionsOrganizer_TagFilterAll>
+  <LillyModOptionsOrganizer_TagFilterAnySelected>Match any</LillyModOptionsOrganizer_TagFilterAnySelected>
+  <LillyModOptionsOrganizer_TagFilterAllSelected>Match all</LillyModOptionsOrganizer_TagFilterAllSelected>
+  <LillyModOptionsOrganizer_TagFilterClear>Clear tag filter</LillyModOptionsOrganizer_TagFilterClear>
+  <LillyModOptionsOrganizer_TagFilterAny>Match any selected tag (OR)</LillyModOptionsOrganizer_TagFilterAny>
+  <LillyModOptionsOrganizer_TagFilterAllMode>Match all selected tags (AND)</LillyModOptionsOrganizer_TagFilterAllMode>
+  <LillyModOptionsOrganizer_Density>Cards</LillyModOptionsOrganizer_Density>
+  <LillyModOptionsOrganizer_SelectedCount>Selected: {0}</LillyModOptionsOrganizer_SelectedCount>
+  <LillyModOptionsOrganizer_Categories>Categories</LillyModOptionsOrganizer_Categories>
+  <LillyModOptionsOrganizer_AllMods>All mods</LillyModOptionsOrganizer_AllMods>
+  <LillyModOptionsOrganizer_Favorites>Favorites</LillyModOptionsOrganizer_Favorites>
+  <LillyModOptionsOrganizer_Recent>Recently used</LillyModOptionsOrganizer_Recent>
+  <LillyModOptionsOrganizer_Uncategorized>Uncategorized</LillyModOptionsOrganizer_Uncategorized>
+  <LillyModOptionsOrganizer_Hidden>Hidden</LillyModOptionsOrganizer_Hidden>
+  <LillyModOptionsOrganizer_AddCategory>+ Add category</LillyModOptionsOrganizer_AddCategory>
+  <LillyModOptionsOrganizer_NoResults>No matching mod settings were found.</LillyModOptionsOrganizer_NoResults>
+  <LillyModOptionsOrganizer_VisibleCount>Showing {0} of {1} settings entries</LillyModOptionsOrganizer_VisibleCount>
+  <LillyModOptionsOrganizer_GroupNone>None</LillyModOptionsOrganizer_GroupNone>
+  <LillyModOptionsOrganizer_GroupAuthor>Author</LillyModOptionsOrganizer_GroupAuthor>
+  <LillyModOptionsOrganizer_GroupSource>Source</LillyModOptionsOrganizer_GroupSource>
+  <LillyModOptionsOrganizer_GroupTag>Tag</LillyModOptionsOrganizer_GroupTag>
+  <LillyModOptionsOrganizer_SortManual>Manual</LillyModOptionsOrganizer_SortManual>
+  <LillyModOptionsOrganizer_SortName>Name</LillyModOptionsOrganizer_SortName>
+  <LillyModOptionsOrganizer_SortAuthor>Author</LillyModOptionsOrganizer_SortAuthor>
+  <LillyModOptionsOrganizer_SortRecent>Recently used</LillyModOptionsOrganizer_SortRecent>
+  <LillyModOptionsOrganizer_DensitySpacious>Spacious</LillyModOptionsOrganizer_DensitySpacious>
+  <LillyModOptionsOrganizer_DensityNormal>Normal</LillyModOptionsOrganizer_DensityNormal>
+  <LillyModOptionsOrganizer_DensityCompact>Compact</LillyModOptionsOrganizer_DensityCompact>
+  <LillyModOptionsOrganizer_NoTag>No tag</LillyModOptionsOrganizer_NoTag>
+  <LillyModOptionsOrganizer_OpenSettings>Open mod settings</LillyModOptionsOrganizer_OpenSettings>
+  <LillyModOptionsOrganizer_ToggleFavorite>Toggle favorite</LillyModOptionsOrganizer_ToggleFavorite>
+  <LillyModOptionsOrganizer_Rename>Change display name</LillyModOptionsOrganizer_Rename>
+  <LillyModOptionsOrganizer_AddToCategory>Add to category</LillyModOptionsOrganizer_AddToCategory>
+  <LillyModOptionsOrganizer_MoveToCategory>Move to category</LillyModOptionsOrganizer_MoveToCategory>
+  <LillyModOptionsOrganizer_RemoveFromCategory>Remove from this category</LillyModOptionsOrganizer_RemoveFromCategory>
+  <LillyModOptionsOrganizer_ManageTags>Assign tags</LillyModOptionsOrganizer_ManageTags>
+  <LillyModOptionsOrganizer_ManageTagDefinitions>Manage tag definitions</LillyModOptionsOrganizer_ManageTagDefinitions>
+  <LillyModOptionsOrganizer_ToggleHidden>Toggle hidden</LillyModOptionsOrganizer_ToggleHidden>
+  <LillyModOptionsOrganizer_AddChildCategory>Add subcategory</LillyModOptionsOrganizer_AddChildCategory>
+  <LillyModOptionsOrganizer_RenameCategory>Rename category</LillyModOptionsOrganizer_RenameCategory>
+  <LillyModOptionsOrganizer_DeleteCategory>Delete category</LillyModOptionsOrganizer_DeleteCategory>
+  <LillyModOptionsOrganizer_DeleteCategoryConfirm>Delete category '{0}'? Its child categories will move to the parent, and mod memberships will be removed.</LillyModOptionsOrganizer_DeleteCategoryConfirm>
+  <LillyModOptionsOrganizer_AddCategoryTitle>Add category</LillyModOptionsOrganizer_AddCategoryTitle>
+  <LillyModOptionsOrganizer_RenameCategoryTitle>Rename category</LillyModOptionsOrganizer_RenameCategoryTitle>
+  <LillyModOptionsOrganizer_RenameTitle>Change displayed settings name</LillyModOptionsOrganizer_RenameTitle>
+  <LillyModOptionsOrganizer_DuplicateCategory>A category with that name already exists here.</LillyModOptionsOrganizer_DuplicateCategory>
+  <LillyModOptionsOrganizer_NoCategories>Create a category first.</LillyModOptionsOrganizer_NoCategories>
+  <LillyModOptionsOrganizer_Confirm>Confirm</LillyModOptionsOrganizer_Confirm>
+  <LillyModOptionsOrganizer_Cancel>Cancel</LillyModOptionsOrganizer_Cancel>
+  <LillyModOptionsOrganizer_EmptyName>Enter a name.</LillyModOptionsOrganizer_EmptyName>
+</LanguageData>

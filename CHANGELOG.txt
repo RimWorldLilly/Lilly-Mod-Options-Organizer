@@ -1,0 +1,21 @@
+v0.2.16
+- [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
+
+v0.2.13
+- [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
+
+v0.2.12
+- [수정/CI] GitHub Actions 빌드 동시성 그룹을 브랜치별 참조값으로 분리해 서로 다른 브랜치의 빌드가 불필요하게 대기하지 않도록 수정.
+
+v0.2.11
+- [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
+
+v0.2.10
+- [추가/UI] 바닐라 모드 옵션 아래에 별도 Organizer 진입 항목 등록.
+- [추가/UI] 바닐라 설정창을 대체하지 않는 확장형 Organizer 화면, 좌측 계층 카테고리, 반응형 다열 카드 목록 추가.
+- [추가/데이터] PackageId 기반 카테고리 다중 소속, 표시 이름, 즐겨찾기, 숨김, 최근 사용 및 접힘 상태 저장.
+- [추가/필터] 제작자·출처·태그 그룹화, 이름·제작자·최근 사용·수동 정렬, 카드 밀도, 태그 OR/AND 필터와 통합 검색 추가.
+- [추가/입력] 기존 모드 설정 UI 열기, 우클릭 관리, Ctrl/Shift 다중 선택, 카테고리 드래그 추가/이동 기능 추가.
+- [개선/성능] 화면 밖 카드 행 가상화와 PackageId/태그 조회 캐시 적용.
+- [빌드] .NET SDK 10 Release 빌드와 성공한 Organizer DLL만 Assemblies/에 커밋하는 CI 구성.
+- [문서/메타데이터] AI 작업 지침, 사용 설명, GPL-3.0-only 고지, About 아이콘 및 버전 정보 추가.

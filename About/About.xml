@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Lilly Mod Options Organizer</name>
+  <author>Lilly</author>
+  <packageId>Lilly.ModOptionsOrganizer</packageId>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modIconPath>Lilly_64</modIconPath>
+  <modVersion>0.2.16</modVersion>
+  <description>
+Organizes the vanilla Mod Options entry list without replacing individual mod settings windows.
+
+Users can create nested categories, assign one mod to multiple categories, favorite and hide entries, rename displayed labels, add tags, search settings, and group cards by author, source, or tag. Clicking a card opens that mod's existing settings UI.
+
+바닐라 모드 옵션 진입 목록을 개별 모드의 설정창을 교체하지 않고 정리합니다. 사용자 카테고리, 여러 카테고리 소속, 즐겨찾기, 숨김, 표시 이름 변경, 태그, 검색 및 작성자·출처·태그별 그룹화를 지원합니다. 카드를 클릭하면 해당 모드의 기존 설정 UI를 엽니다.
+  </description>
+  <modDependencies>
+    <li>
+      <packageId>Lilly.Framework</packageId>
+      <displayName>Lilly Framework</displayName>
+      <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>Lilly.Framework</li>
+  </loadAfter>
+</ModMetaData>
