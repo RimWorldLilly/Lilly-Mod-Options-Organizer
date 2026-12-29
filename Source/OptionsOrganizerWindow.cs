@@ -76,7 +76,6 @@ namespace Lilly.ModOptionsOrganizer
 
         public override void DoWindowContents(Rect inRect)
         {
-            settings.EnsureDefaults();
             UpdateDrag(Event.current);
 
             Rect root = inRect.ContractedBy(6f);
@@ -274,9 +273,10 @@ namespace Lilly.ModOptionsOrganizer
             List<ModGroup> groups = BuildGroups();
 
             visibleUnique.Clear();
+            var uniquePackageIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (ModGroup group in groups)
             foreach (InstalledOption item in group.Items)
-                if (!visibleUnique.Any(existing => existing.PackageId == item.PackageId))
+                if (uniquePackageIds.Add(item.PackageId))
                     visibleUnique.Add(item);
 
             int columns = GetColumnCount(inner.width);
@@ -298,6 +298,10 @@ namespace Lilly.ModOptionsOrganizer
                 Mathf.Max(inner.height, groups.Count == 0 ? 60f : totalHeight));
             Widgets.BeginScrollView(inner, ref listScroll, viewRect);
 
+            // Draw only visible group headers and card rows. Large mod collections do
+            // not rebuild every off-screen card on every GUI event.
+            float visibleTop = Mathf.Max(0f, listScroll.y - GroupHeaderHeight - cardHeight - CardGap);
+            float visibleBottom = listScroll.y + inner.height + GroupHeaderHeight + cardHeight + CardGap;
             float y = 4f;
             foreach (ModGroup group in groups)
             {
@@ -305,28 +309,47 @@ namespace Lilly.ModOptionsOrganizer
                 {
                     Rect header = new Rect(2f, y, viewRect.width - 4f, GroupHeaderHeight - 2f);
                     bool collapsed = settings.CollapsedGroupKeys.Contains(group.Key);
-                    DrawRowHighlight(header, false);
-                    Widgets.Label(new Rect(header.x + 7f, header.y + 3f,
-                        header.width - 14f, 20f),
-                        (collapsed ? "▸ " : "▾ ") + group.Label + " (" + group.Items.Count + ")");
-                    if (Widgets.ButtonInvisible(header))
-                        ToggleGroup(group.Key);
+                    if (header.yMax >= visibleTop && header.y <= visibleBottom)
+                    {
+                        DrawRowHighlight(header, false);
+                        Widgets.Label(new Rect(header.x + 7f, header.y + 3f,
+                            header.width - 14f, 20f),
+                            (collapsed ? "▸ " : "▾ ") + group.Label + " (" + group.Items.Count + ")");
+                        if (Widgets.ButtonInvisible(header))
+                            ToggleGroup(group.Key);
+                    }
                     y += GroupHeaderHeight;
                 }
 
                 if (settings.CollapsedGroupKeys.Contains(group.Key))
                     continue;
 
-                for (int i = 0; i < group.Items.Count; i++)
+                int groupRows = Mathf.CeilToInt(group.Items.Count / (float)columns);
+                float rowStride = cardHeight + CardGap;
+                if (groupRows > 0 && y <= visibleBottom
+                    && y + groupRows * rowStride >= visibleTop)
                 {
-                    int row = i / columns;
-                    int col = i % columns;
-                    Rect card = new Rect(2f + col * (cardWidth + CardGap),
-                        y + row * (cardHeight + CardGap), cardWidth, cardHeight);
-                    DrawCard(card, group.Items[i]);
+                    int firstRow = Mathf.Clamp(
+                        Mathf.FloorToInt((visibleTop - y) / rowStride) - 1,
+                        0, groupRows - 1);
+                    int lastRow = Mathf.Clamp(
+                        Mathf.CeilToInt((visibleBottom - y) / rowStride) + 1,
+                        firstRow, groupRows - 1);
+
+                    for (int row = firstRow; row <= lastRow; row++)
+                    {
+                        int firstIndex = row * columns;
+                        int endIndex = Math.Min(group.Items.Count, firstIndex + columns);
+                        for (int i = firstIndex; i < endIndex; i++)
+                        {
+                            int col = i - firstIndex;
+                            Rect card = new Rect(2f + col * (cardWidth + CardGap),
+                                y + row * rowStride, cardWidth, cardHeight);
+                            DrawCard(card, group.Items[i]);
+                        }
+                    }
                 }
 
-                int groupRows = Mathf.CeilToInt(group.Items.Count / (float)columns);
                 y += groupRows * cardHeight + Mathf.Max(0, groupRows - 1) * CardGap + 7f;
             }
 

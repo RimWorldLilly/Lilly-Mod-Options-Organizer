@@ -100,6 +100,9 @@ namespace Lilly.ModOptionsOrganizer
         public OrganizerCardDensity CardDensity = OrganizerCardDensity.Normal;
         public List<string> CollapsedGroupKeys = new List<string>();
 
+        [NonSerialized]
+        private Dictionary<string, OrganizerModEntry> entriesByPackageId;
+
         public override void ExposeData()
         {
             base.ExposeData();
@@ -158,6 +161,7 @@ namespace Lilly.ModOptionsOrganizer
                 existing.ManualOrder = Math.Min(existing.ManualOrder, entry.ManualOrder);
             }
             ModEntries = merged;
+            RebuildEntryLookup();
 
             Tags.EnsureDefaults();
             TagAssignments.EnsureDefaults();
@@ -170,20 +174,54 @@ namespace Lilly.ModOptionsOrganizer
 
         public OrganizerModEntry FindEntry(string packageId)
         {
-            return string.IsNullOrWhiteSpace(packageId) ? null : ModEntries.FirstOrDefault(entry =>
-                entry != null && string.Equals(entry.PackageId, packageId, StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrWhiteSpace(packageId))
+                return null;
+
+            EnsureEntryLookup();
+            return entriesByPackageId.TryGetValue(packageId, out OrganizerModEntry entry)
+                ? entry
+                : null;
         }
 
         public OrganizerModEntry GetOrCreateEntry(string packageId)
         {
-            if (string.IsNullOrWhiteSpace(packageId)) return null;
-            EnsureDefaults();
-            OrganizerModEntry existing = FindEntry(packageId);
-            if (existing != null) return existing;
+            if (string.IsNullOrWhiteSpace(packageId))
+                return null;
+
+            EnsureEntryLookup();
+            if (entriesByPackageId.TryGetValue(packageId, out OrganizerModEntry existing))
+                return existing;
+
+            ModEntries ??= new List<OrganizerModEntry>();
             int order = ModEntries.Count == 0 ? 0 : ModEntries.Max(entry => entry.ManualOrder) + 1;
             var created = new OrganizerModEntry(packageId, order);
             ModEntries.Add(created);
+            entriesByPackageId[packageId] = created;
             return created;
+        }
+
+        private void EnsureEntryLookup()
+        {
+            if (entriesByPackageId != null)
+                return;
+
+            entriesByPackageId = new Dictionary<string, OrganizerModEntry>(
+                StringComparer.OrdinalIgnoreCase);
+            if (ModEntries == null)
+                return;
+
+            foreach (OrganizerModEntry entry in ModEntries)
+            {
+                if (entry != null && !string.IsNullOrWhiteSpace(entry.PackageId)
+                    && !entriesByPackageId.ContainsKey(entry.PackageId))
+                    entriesByPackageId.Add(entry.PackageId, entry);
+            }
+        }
+
+        private void RebuildEntryLookup()
+        {
+            entriesByPackageId = null;
+            EnsureEntryLookup();
         }
 
         public string GetDisplayName(string packageId, string originalName)
