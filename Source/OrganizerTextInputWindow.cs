@@ -8,6 +8,8 @@ namespace Lilly.ModOptionsOrganizer
     {
         private readonly string title;
         private readonly Action<string> onAccept;
+        private const string InputControlName = "LillyModOptionsOrganizerTextInput";
+        private bool focusInputOnOpen = true;
         private string value;
 
         public override Vector2 InitialSize => new Vector2(440f, 150f);
@@ -34,7 +36,13 @@ namespace Lilly.ModOptionsOrganizer
             bool enterPressed = current.type == EventType.KeyDown
                 && (current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter)
                 && string.IsNullOrEmpty(UnityEngine.Input.compositionString);
+            GUI.SetNextControlName(InputControlName);
             value = Widgets.TextField(new Rect(0f, 38f, rect.width, 32f), value);
+            if (focusInputOnOpen && current.type == EventType.Repaint)
+            {
+                GUI.FocusControl(InputControlName);
+                focusInputOnOpen = false;
+            }
             if (enterPressed)
             {
                 current.Use();
