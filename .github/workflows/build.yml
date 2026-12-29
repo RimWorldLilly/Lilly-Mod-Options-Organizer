@@ -3,7 +3,10 @@ name: Build Organizer
 on:
   push:
     branches:
-      - "**"
+      - feature/initial-organizer
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -69,14 +72,11 @@ jobs:
         shell: pwsh
         run: |
           $referenceRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase/dll"
-          $gameRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase"
-          $assemblyCSharp = Join-Path $referenceRoot "Assembly-CSharp.dll"
-          $unityStubs = Join-Path $referenceRoot "UnityStubs.dll"
           $harmony = Join-Path $referenceRoot "0Harmony.dll"
           $frameworkDll = Join-Path $env:GITHUB_WORKSPACE ".build/Lilly-Framework/Assemblies/Lilly.Framework.dll"
           $outputPath = Join-Path $env:GITHUB_WORKSPACE "Assemblies"
 
-          dotnet build "Source/Lilly.ModOptionsOrganizer.csproj" --configuration Release --nologo "-p:GameRoot=$gameRoot" "-p:HarmonyPath=$harmony" "-p:FrameworkPath=$frameworkDll" "-p:OutputPath=$outputPath"
+          dotnet build "Source/Lilly.ModOptionsOrganizer.csproj" --configuration Release --nologo "-p:GameRoot=$referenceRoot" "-p:HarmonyPath=$harmony" "-p:FrameworkPath=$frameworkDll" "-p:OutputPath=$outputPath"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $organizerDll = Join-Path $outputPath "Lilly.ModOptionsOrganizer.dll"
