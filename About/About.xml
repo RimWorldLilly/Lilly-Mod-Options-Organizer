@@ -17,8 +17,10 @@ Users can create nested categories, assign one mod to multiple categories, favor
       <packageId>Lilly.Framework</packageId>
       <displayName>Lilly Framework</displayName>
       <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
-      <targetVersion>1.1.294</targetVersion>
       <description>Shared Mod Options menu entry and tag management APIs.</description>
     </li>
   </modDependencies>
+  <loadAfter>
+    <li>Lilly.Framework</li>
+  </loadAfter>
 </ModMetaData>
