@@ -4,7 +4,8 @@
   <author>Lilly</author>
   <packageId>Lilly.ModOptionsOrganizer</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <modVersion>0.1.0</modVersion>
+  <modIconPath>Lilly_64</modIconPath>
+  <modVersion>0.2.10</modVersion>
   <description>
 Organizes the vanilla Mod Options entry list without replacing individual mod settings windows.
 
@@ -17,7 +18,6 @@ Users can create nested categories, assign one mod to multiple categories, favor
       <packageId>Lilly.Framework</packageId>
       <displayName>Lilly Framework</displayName>
       <downloadUrl>https://github.com/RimWorldLilly/Lilly-Framework</downloadUrl>
-      <description>Shared Mod Options menu entry and tag management APIs.</description>
     </li>
   </modDependencies>
   <loadAfter>

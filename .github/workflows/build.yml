@@ -1,29 +1,30 @@
-name: Build Organizer
+name: Build and commit Organizer DLL
 
 on:
   push:
     branches:
-      - feature/initial-organizer
+      - "**"
   pull_request:
     branches:
       - main
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: lilly-mod-options-organizer-build-${{ github.ref }}
+  group: lilly-mod-options-organizer-build-\${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Check out Organizer
+      - name: Check out Organizer repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: true
 
       - name: Check out RimWorldModBase reference DLLs
         uses: actions/checkout@v6
@@ -34,7 +35,7 @@ jobs:
           sparse-checkout: dll
           persist-credentials: false
 
-      - name: Check out Framework API branch
+      - name: Check out Lilly Framework
         uses: actions/checkout@v6
         with:
           repository: RimWorldLilly/Lilly-Framework
@@ -47,7 +48,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Build Framework dependency
+      - name: Validate references and build Framework dependency
         shell: pwsh
         run: |
           $referenceRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase/dll"
@@ -56,7 +57,7 @@ jobs:
           $harmony = Join-Path $referenceRoot "0Harmony.dll"
           foreach ($path in @($assemblyCSharp, $unityStubs, $harmony)) {
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-              throw "Required RimWorld reference DLL is missing: $path"
+              throw "Required RimWorld 1.7 reference DLL is missing: $path"
             }
           }
 
@@ -84,10 +85,61 @@ jobs:
             throw "Organizer build did not create: $organizerDll"
           }
 
-      - name: Upload Organizer DLL
+      - name: Upload Organizer DLL artifact
         uses: actions/upload-artifact@v4
         with:
           name: Lilly.ModOptionsOrganizer
           path: Assemblies/Lilly.ModOptionsOrganizer.dll
           if-no-files-found: error
           retention-days: 30
+
+      - name: Commit generated Organizer DLL and align version
+        if: startsWith(github.ref, 'refs/heads/')
+        shell: pwsh
+        run: |
+          git add -f -- Assemblies/Lilly.ModOptionsOrganizer.dll
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "The compiled DLL is unchanged; no build commit is required."
+            exit 0
+          }
+          if ($LASTEXITCODE -ne 1) {
+            throw "Unable to inspect staged DLL changes."
+          }
+
+          $commitCount = [int](git rev-list --count HEAD) + 1
+          $aboutPath = "About/About.xml"
+          $about = [System.IO.File]::ReadAllText((Join-Path $env:GITHUB_WORKSPACE $aboutPath))
+          $versionMatch = [regex]::Match($about, '<modVersion[^>]*>([^<]+)</modVersion>')
+          if (-not $versionMatch.Success) {
+            throw "About/About.xml does not contain a modVersion element."
+          }
+          $versionParts = $versionMatch.Groups[1].Value.Split(".")
+          if ($versionParts.Length -ne 3) {
+            throw "Expected a three-part modVersion, got: $($versionMatch.Groups[1].Value)"
+          }
+
+          $previousPatch = [int]$versionParts[2]
+          $newPatch = [Math]::Max($previousPatch + 1, $commitCount)
+          $newVersion = '{0}.{1}.{2}' -f $versionParts[0], $versionParts[1], $newPatch
+          $openingTag = $versionMatch.Value.Substring(0, $versionMatch.Value.IndexOf('>') + 1)
+          $about = $about.Replace($versionMatch.Value, $openingTag + $newVersion + '</modVersion>')
+          [System.IO.File]::WriteAllText(
+            (Join-Path $env:GITHUB_WORKSPACE $aboutPath),
+            $about,
+            [System.Text.UTF8Encoding]::new($false))
+
+          $changelogPath = "CHANGELOG.txt"
+          $changelog = [System.IO.File]::ReadAllText((Join-Path $env:GITHUB_WORKSPACE $changelogPath))
+          $entry = "v$newVersion" + [Environment]::NewLine + "- [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신" + [Environment]::NewLine + [Environment]::NewLine
+          [System.IO.File]::WriteAllText(
+            (Join-Path $env:GITHUB_WORKSPACE $changelogPath),
+            ($entry + $changelog),
+            [System.Text.UTF8Encoding]::new($false))
+
+          git add -- About/About.xml CHANGELOG.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build: update Lilly.ModOptionsOrganizer.dll to $newVersion [skip ci]"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push origin "HEAD:$env:GITHUB_REF_NAME"

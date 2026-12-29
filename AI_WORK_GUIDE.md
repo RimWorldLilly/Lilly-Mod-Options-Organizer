@@ -5,7 +5,8 @@
 - Target: RimWorld 1.7 only
 - Project: `Source/Lilly.ModOptionsOrganizer.csproj`
 - Output: `Assemblies/Lilly.ModOptionsOrganizer.dll`
-- .NET SDK: 10
+- .NET SDK: 10 or newer
+- Build dependency: Lilly-Framework (the matching Framework feature branch is built before Organizer)
 
 ## Responsibility
 - Do not replace or rewrite the vanilla Mod Options dialog or individual mod settings windows.
@@ -25,4 +26,4 @@
 - Tag filtering is independent from grouping and supports FrameworkTagFilterMode.Any/All (OR/AND).
 
 ## Build
-Run `Build.bat` on Windows with .NET SDK 10. The sibling `Lilly-Framework` mod must provide `Assemblies/Lilly.Framework.dll`. The game path is resolved relative to the mod root; never hardcode a user drive.
+Run Build.bat on Windows with .NET SDK 10 or newer. The sibling Lilly-Framework mod must provide Assemblies/Lilly.Framework.dll. The script normalizes the game, Harmony, Framework, and output paths before passing them to MSBuild. GitHub Actions checks out RimWorldModBase dll/, builds the matching Framework source first, builds Organizer in Release, verifies Assemblies/Lilly.ModOptionsOrganizer.dll, then commits only that DLL plus the matching About version and CHANGELOG entry. Artifacts are supplemental, not a replacement for the committed DLL.
