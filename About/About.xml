@@ -5,7 +5,7 @@
   <packageId>Lilly.ModOptionsOrganizer</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modIconPath>Lilly_64</modIconPath>
-  <modVersion>0.2.24</modVersion>
+  <modVersion>0.2.26</modVersion>
   <description>
 Opens the Organizer directly after Mods on the title screen and after Options in the in-game menu, and also provides an entry in the game settings Mod Options list. It organizes settings without replacing individual mod settings windows.
 
