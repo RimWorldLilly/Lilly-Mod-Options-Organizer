@@ -414,12 +414,17 @@ namespace Lilly.ModOptionsOrganizer
                 Save();
             }
 
-            Rect name = new Rect(rect.x + 31f, rect.y + 5f,
-                Mathf.Max(35f, rect.width - 68f), 24f);
+            Rect iconRect = new Rect(rect.x + 31f, rect.y + 5f, 34f, 34f);
+            Texture2D modIcon = GetModIcon(item);
+            if (modIcon != null)
+                Widgets.DrawTextureFitted(iconRect, modIcon, 1f);
+
+            Rect name = new Rect(rect.x + 69f, rect.y + 5f,
+                Mathf.Max(35f, rect.width - 106f), 24f);
             Widgets.Label(name, Text.ClampTextWithEllipsis(name,
                 settings.GetDisplayName(item.PackageId, item.SettingsLabel)));
 
-            Rect author = new Rect(rect.x + 7f, rect.y + 29f, rect.width - 14f, 17f);
+            Rect author = new Rect(rect.x + 69f, rect.y + 29f, Mathf.Max(35f, rect.width - 77f), 17f);
             Text.Font = GameFont.Tiny;
             string subtitle = item.Author.NullOrEmpty() ? item.MetadataName : item.Author;
             Widgets.Label(author, Text.ClampTextWithEllipsis(author, subtitle));
@@ -431,6 +436,30 @@ namespace Lilly.ModOptionsOrganizer
             TooltipHandler.TipRegion(rect, item.SettingsLabel + "\n" + item.PackageId + "\n" + item.Author);
 
             HandleCardInput(rect, item);
+        }
+
+        private static Texture2D GetModIcon(InstalledOption item)
+        {
+            if (item == null)
+                return null;
+            if (item.IconResolved)
+                return item.Icon;
+
+            item.IconResolved = true;
+            try
+            {
+                // ModMetaData.Icon resolves modIconPath first, then About/ModIcon.png,
+                // and finally RimWorld's standard generic mod icon.
+                ModMetaData metadata = item.Metadata ?? item.Handle?.Content?.ModMetaData;
+                item.Icon = metadata?.Icon ?? Widgets.PlaceholderIconTex;
+            }
+            catch (Exception exception)
+            {
+                item.Icon = Widgets.PlaceholderIconTex;
+                Log.Warning("[Lilly Mod Options Organizer] Could not load the mod icon for "
+                    + item.PackageId + ": " + exception);
+            }
+            return item.Icon;
         }
 
         private static void DrawDragSourceHighlight(Rect rect)
@@ -1051,6 +1080,7 @@ namespace Lilly.ModOptionsOrganizer
                 installed.Add(new InstalledOption
                 {
                     Handle = handle,
+                    Metadata = meta,
                     PackageId = packageId,
                     SettingsLabel = settingsLabel,
                     MetadataName = meta?.Name ?? handle.Content.Name,
@@ -1287,6 +1317,9 @@ namespace Lilly.ModOptionsOrganizer
         private sealed class InstalledOption
         {
             public Mod Handle;
+            public ModMetaData Metadata;
+            public Texture2D Icon;
+            public bool IconResolved;
             public string PackageId;
             public string SettingsLabel;
             public string MetadataName;
