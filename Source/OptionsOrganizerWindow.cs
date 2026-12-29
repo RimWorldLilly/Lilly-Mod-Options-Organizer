@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using System.Reflection;
 using Lilly.Framework.Tags;
 using Lilly.Framework.UI;
@@ -510,11 +511,13 @@ namespace Lilly.ModOptionsOrganizer
             settings.MarkOpened(item.PackageId);
             Save();
 
-            var dialog = new Dialog_ModSettings();
-            if (SelectedModField != null)
-                SelectedModField.SetValue(dialog, item.Handle);
-            else
-                Log.Warning("[Lilly Mod Options Organizer] Dialog_ModSettings.selMod was not found. The vanilla selector will be shown.");
+            Dialog_ModSettings dialog = CreateSelectedModSettingsDialog(item.Handle);
+            if (dialog == null)
+            {
+                Messages.Message("LillyModOptionsOrganizer_OpenSettingsFailed".Translate(),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
             Find.WindowStack.Add(dialog);
         }
 
@@ -798,8 +801,8 @@ namespace Lilly.ModOptionsOrganizer
 
         private int GetColumnCount(float width)
         {
-            float minWidth = settings.CardDensity == OrganizerCardDensity.Spacious ? 360f
-                : settings.CardDensity == OrganizerCardDensity.Compact ? 205f : 285f;
+            float minWidth = settings.CardDensity == OrganizerCardDensity.Spacious ? 500f
+                : settings.CardDensity == OrganizerCardDensity.Compact ? 290f : 400f;
             return Mathf.Clamp(Mathf.FloorToInt((width - 18f + CardGap) / (minWidth + CardGap)), 2, 6);
         }
 
@@ -860,9 +863,10 @@ namespace Lilly.ModOptionsOrganizer
                 }
                 if (settingsLabel.NullOrEmpty()) continue;
 
-                ModMetaData meta = ModLister.GetModWithIdentifier(handle.Content.Identifier);
+                ModMetaData meta = FindMetadataForHandle(handle);
                 string packageId = meta?.PackageId;
-                if (packageId.NullOrEmpty()) packageId = handle.Content.Identifier;
+                if (packageId.NullOrEmpty())
+                    packageId = GetFallbackPackageId(handle.Content.RootDir);
                 if (packageId.NullOrEmpty() || !seen.Add(packageId)) continue;
 
                 installed.Add(new InstalledOption
@@ -871,12 +875,190 @@ namespace Lilly.ModOptionsOrganizer
                     PackageId = packageId,
                     SettingsLabel = settingsLabel,
                     MetadataName = meta?.Name ?? handle.Content.Name,
-                    Author = meta?.Author ?? string.Empty,
-                    Source = meta?.Source.ToString() ?? string.Empty
+                    Author = ReadMetadataString(meta, "Author"),
+                    Source = ReadMetadataString(meta, "Source")
                 });
                 settings.GetOrCreateEntry(packageId);
             }
             Save();
+        }
+
+        private static Dialog_ModSettings CreateSelectedModSettingsDialog(Mod mod)
+        {
+            if (mod == null)
+                return null;
+
+            try
+            {
+                // RimWorld builds expose different Dialog_ModSettings constructors.
+                // Prefer the selected-Mod constructor when present; keep a parameterless
+                // fallback for builds that still expose it.
+                ConstructorInfo selectedConstructor = typeof(Dialog_ModSettings).GetConstructor(
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
+                    null, new[] { typeof(Mod) }, null);
+
+                Dialog_ModSettings dialog = selectedConstructor != null
+                    ? selectedConstructor.Invoke(new object[] { mod }) as Dialog_ModSettings
+                    : Activator.CreateInstance(typeof(Dialog_ModSettings), true) as Dialog_ModSettings;
+                if (dialog == null)
+                    return null;
+
+                if (SelectedModField != null)
+                    SelectedModField.SetValue(dialog, mod);
+                else if (selectedConstructor == null)
+                    Log.Warning("[Lilly Mod Options Organizer] Dialog_ModSettings has no selected-Mod constructor or selMod field.");
+
+                return dialog;
+            }
+            catch (Exception exception)
+            {
+                Log.Error("[Lilly Mod Options Organizer] Could not open the selected mod settings window: " + exception);
+                return null;
+            }
+        }
+
+        private static ModMetaData FindMetadataForHandle(Mod handle)
+        {
+            if (handle?.Content == null)
+                return null;
+
+            string contentRoot = NormalizePath(handle.Content.RootDir);
+            if (contentRoot.Length > 0)
+            {
+                foreach (ModMetaData metadata in ModLister.AllInstalledMods)
+                {
+                    string metadataRoot = ReadMetadataRoot(metadata);
+                    if (metadataRoot.Length > 0
+                        && string.Equals(contentRoot, NormalizePath(metadataRoot),
+                            StringComparison.OrdinalIgnoreCase))
+                        return metadata;
+                }
+            }
+
+            // Some installations expose different physical paths for the same mod.
+            // Name is only a fallback for metadata lookup; it is never stored as identity.
+            return ModLister.AllInstalledMods.FirstOrDefault(metadata =>
+                metadata != null
+                && string.Equals(metadata.Name, handle.Content.Name,
+                    StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static string ReadMetadataRoot(ModMetaData metadata)
+        {
+            if (metadata == null)
+                return string.Empty;
+
+            try
+            {
+                PropertyInfo property = metadata.GetType().GetProperty(
+                    "RootDir", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                object value = property?.GetValue(metadata, null);
+                if (value is DirectoryInfo directory)
+                    return directory.FullName;
+                if (value is string path)
+                    return path;
+
+                FieldInfo field = metadata.GetType().GetField(
+                    "rootDirInt", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                value = field?.GetValue(metadata);
+                if (value is DirectoryInfo fieldDirectory)
+                    return fieldDirectory.FullName;
+                if (value is string fieldPath)
+                    return fieldPath;
+            }
+            catch (Exception exception)
+            {
+                Log.Warning("[Lilly Mod Options Organizer] Could not inspect mod metadata path: " + exception);
+            }
+
+            return string.Empty;
+        }
+
+        private static string ReadMetadataString(object instance, string memberName)
+        {
+            if (instance == null || string.IsNullOrWhiteSpace(memberName))
+                return string.Empty;
+
+            try
+            {
+                Type type = instance.GetType();
+                PropertyInfo property = type.GetProperty(memberName,
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+                    | BindingFlags.IgnoreCase);
+                object value = property?.GetValue(instance, null);
+                if (value != null)
+                    return value.ToString();
+
+                FieldInfo field = type.GetField(memberName,
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+                    | BindingFlags.IgnoreCase);
+                value = field?.GetValue(instance);
+                if (value != null)
+                    return value.ToString();
+
+                // ModMetaData implementations commonly keep About.xml values in a
+                // private nested metadata record. Resolve author through that record.
+                FieldInfo metadataField = type.GetField("meta",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                object metadata = metadataField?.GetValue(instance);
+                if (metadata != null)
+                {
+                    Type metadataType = metadata.GetType();
+                    PropertyInfo nestedProperty = metadataType.GetProperty(memberName,
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+                        | BindingFlags.IgnoreCase);
+                    value = nestedProperty?.GetValue(metadata, null);
+                    if (value != null)
+                        return value.ToString();
+
+                    FieldInfo nestedField = metadataType.GetField(memberName,
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+                        | BindingFlags.IgnoreCase);
+                    value = nestedField?.GetValue(metadata);
+                    if (value != null)
+                        return value.ToString();
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.Warning("[Lilly Mod Options Organizer] Could not read mod metadata member '" +
+                    memberName + "': " + exception);
+            }
+
+            return string.Empty;
+        }
+
+        private static string GetFallbackPackageId(string modRoot)
+        {
+            if (string.IsNullOrWhiteSpace(modRoot))
+                return string.Empty;
+
+            try
+            {
+                string normalized = modRoot.TrimEnd(Path.DirectorySeparatorChar,
+                    Path.AltDirectorySeparatorChar);
+                return "folder:" + Path.GetFileName(normalized);
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        private static string NormalizePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return string.Empty;
+
+            try
+            {
+                return Path.GetFullPath(path)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            }
+            catch
+            {
+                return string.Empty;
+            }
         }
 
         private void Save()
