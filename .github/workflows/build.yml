@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: RimWorldLilly/Lilly-Framework
-          ref: feature/reusable-tag-management
+          ref: main
           path: .build/Lilly-Framework
           persist-credentials: false
 
