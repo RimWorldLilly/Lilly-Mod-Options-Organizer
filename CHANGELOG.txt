@@ -1,3 +1,7 @@
+Unreleased
+- [추가/메뉴] 타이틀 화면 Mods 바로 다음과 게임 중 메뉴 Options 바로 다음에 Organizer 진입 버튼 추가. 두 버튼은 동일한 Organizer 창을 엽니다.
+- [개선/통합] Lilly Framework의 MainMenuButtonRegistry.RegisterAfter 및 InGameMenuButtonRegistry.RegisterAfter 사용. 기존 게임 설정 Mod Options 메뉴 진입 항목은 유지.
+
 v0.2.20
 - [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
 

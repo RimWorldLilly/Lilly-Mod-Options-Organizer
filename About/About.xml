@@ -7,11 +7,11 @@
   <modIconPath>Lilly_64</modIconPath>
   <modVersion>0.2.20</modVersion>
   <description>
-Organizes the vanilla Mod Options entry list without replacing individual mod settings windows.
+Opens the Organizer directly after Mods on the title screen and after Options in the in-game menu, and also provides an entry in the game settings Mod Options list. It organizes settings without replacing individual mod settings windows.
 
 Users can create nested categories, assign one mod to multiple categories, favorite and hide entries, rename displayed labels, add tags, search settings, and group cards by author, source, or tag. Clicking a card opens that mod's existing settings UI.
 
-바닐라 모드 옵션 진입 목록을 개별 모드의 설정창을 교체하지 않고 정리합니다. 사용자 카테고리, 여러 카테고리 소속, 즐겨찾기, 숨김, 표시 이름 변경, 태그, 검색 및 작성자·출처·태그별 그룹화를 지원합니다. 카드를 클릭하면 해당 모드의 기존 설정 UI를 엽니다.
+타이틀 화면의 Mods 다음과 게임 중 메뉴의 Options 다음에서 Organizer를 열 수 있으며, 게임 설정의 바닐라 모드 옵션 목록에도 진입 항목을 제공합니다. 개별 모드 설정창은 교체하지 않고 정리합니다. 사용자 카테고리, 여러 카테고리 소속, 즐겨찾기, 숨김, 표시 이름 변경, 태그, 검색 및 작성자·출처·태그별 그룹화를 지원합니다. 카드를 클릭하면 해당 모드의 기존 설정 UI를 엽니다.
   </description>
   <modDependencies>
     <li>
