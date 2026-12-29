@@ -23,16 +23,16 @@ namespace Lilly.ModOptionsOrganizer
             InGameMenuButtonRegistry.RegisterAfter(
                 "Options",
                 id: "Lilly.ModOptionsOrganizer.OpenInGameMenu",
-                label: "LillyModOptionsOrganizer_Open".Translate(),
+                label: "LillyModOptionsOrganizer_Open",
                 action: OpenOrganizer,
-                tooltip: "LillyModOptionsOrganizer_OpenTooltip".Translate(),
+                tooltip: "LillyModOptionsOrganizer_OpenTooltip",
                 order: 100);
 
             ModOptionsMenuEntryRegistry.Register(
                 id: "Lilly.ModOptionsOrganizer.Open",
-                label: "LillyModOptionsOrganizer_Open".Translate(),
+                label: "LillyModOptionsOrganizer_Open",
                 action: OpenOrganizer,
-                tooltip: "LillyModOptionsOrganizer_OpenTooltip".Translate(),
+                tooltip: "LillyModOptionsOrganizer_OpenTooltip",
                 order: 100);
         }
 
