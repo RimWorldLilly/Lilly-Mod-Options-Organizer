@@ -15,6 +15,10 @@
   <LillyModOptionsOrganizer_Density>Cards</LillyModOptionsOrganizer_Density>
   <LillyModOptionsOrganizer_SelectedCount>Selected: {0}</LillyModOptionsOrganizer_SelectedCount>
   <LillyModOptionsOrganizer_Categories>Categories</LillyModOptionsOrganizer_Categories>
+  <LillyModOptionsOrganizer_DragHelp>Drag cards marked ≡ to a category. Hold Shift while dropping to move membership.</LillyModOptionsOrganizer_DragHelp>
+  <LillyModOptionsOrganizer_DragGripTooltip>Drag this card to a category. Multiple selected cards move together.</LillyModOptionsOrganizer_DragGripTooltip>
+  <LillyModOptionsOrganizer_DragPreview>Dragging: {0}</LillyModOptionsOrganizer_DragPreview>
+  <LillyModOptionsOrganizer_DropHere>Drop here</LillyModOptionsOrganizer_DropHere>
   <LillyModOptionsOrganizer_AllMods>All mods</LillyModOptionsOrganizer_AllMods>
   <LillyModOptionsOrganizer_Favorites>Favorites</LillyModOptionsOrganizer_Favorites>
   <LillyModOptionsOrganizer_Recent>Recently used</LillyModOptionsOrganizer_Recent>

@@ -30,7 +30,17 @@ namespace Lilly.ModOptionsOrganizer
             Text.Font = GameFont.Medium;
             Widgets.Label(new Rect(0f, 0f, rect.width, 30f), title);
             Text.Font = GameFont.Small;
+            Event current = Event.current;
+            bool enterPressed = current.type == EventType.KeyDown
+                && (current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter)
+                && string.IsNullOrEmpty(UnityEngine.Input.compositionString);
             value = Widgets.TextField(new Rect(0f, 38f, rect.width, 32f), value);
+            if (enterPressed)
+            {
+                current.Use();
+                Accept();
+                return;
+            }
 
             const float width = 100f;
             float y = rect.height - 34f;
@@ -42,17 +52,21 @@ namespace Lilly.ModOptionsOrganizer
             }
             if (Widgets.ButtonText(new Rect(rect.width - width, y, width, 30f),
                 "LillyModOptionsOrganizer_Confirm".Translate()))
+                Accept();
+        }
+
+        private void Accept()
+        {
+            string accepted = value == null ? string.Empty : value.Trim();
+            if (accepted.Length == 0)
             {
-                string accepted = value == null ? string.Empty : value.Trim();
-                if (accepted.Length == 0)
-                {
-                    Messages.Message("LillyModOptionsOrganizer_EmptyName".Translate(),
-                        RimWorld.MessageTypeDefOf.RejectInput, false);
-                    return;
-                }
-                onAccept?.Invoke(accepted);
-                Close();
+                Messages.Message("LillyModOptionsOrganizer_EmptyName".Translate(),
+                    RimWorld.MessageTypeDefOf.RejectInput, false);
+                return;
             }
+
+            onAccept?.Invoke(accepted);
+            Close();
         }
     }
 }

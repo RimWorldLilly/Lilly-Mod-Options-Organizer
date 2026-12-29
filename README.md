@@ -14,7 +14,9 @@ RimWorld 1.7 mod that opens the Organizer from three places: immediately after M
 - Tag filtering supports matching any selected tag (OR) or all selected tags (AND).
 - Search covers displayed name, original settings label, mod name, author, PackageId, source, and tag name.
 - Left-click opens the selected mod's existing settings UI; right-click opens Organizer actions.
-- Ctrl/Shift selection, drag selected cards to a category to add membership, and Shift-drag to move membership.
+- Each mod card displays a ≡ drag indicator. Dragging shows the source mod name and highlights the drop target; selected cards move together.
+- Drag selected cards to a category to add membership, and Shift-drag to move membership.
+- Category and mod-name text dialogs accept Enter (or keypad Enter) to confirm; Enter used to finish Korean IME composition is not submitted prematurely.
 - Off-screen card rows are virtualized to reduce GUI work for large mod collections.
 
 ## Build

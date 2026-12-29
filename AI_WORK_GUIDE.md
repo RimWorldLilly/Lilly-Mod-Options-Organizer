@@ -21,7 +21,9 @@
 - Window targets 2.5x the vanilla Mod Options dialog dimensions, capped to available screen size.
 - Left category sidebar is narrow; the right list is a responsive multi-column card grid.
 - Cards support left-click to open existing settings, right-click management, Ctrl/Shift selection, and drag/drop to category membership.
-- Default drop adds membership; Shift-drop moves the mod to the target category. One mod can retain multiple category memberships.
+- Show a visible ≡ drag indicator on each card, identify dragged source entries beside the cursor, and highlight both source cards and valid drop targets.
+- Default drop adds membership; Shift-drop moves the mod to the target category.
+- Text-input dialogs must accept Return and KeypadEnter, while not submitting when a Korean IME composition is still active. One mod can retain multiple category memberships.
 - Group sections can collapse independently. Search, grouping, sort, and card density are separate controls.
 - Tag filtering is independent from grouping and supports FrameworkTagFilterMode.Any/All (OR/AND).
 

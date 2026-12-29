@@ -92,6 +92,7 @@ namespace Lilly.ModOptionsOrganizer
             DrawSidebar(left);
             DrawCards(right);
             FinishDrag(Event.current);
+            DrawDragPreview(inRect);
         }
 
         private void DrawToolbar(Rect rect)
@@ -146,13 +147,17 @@ namespace Lilly.ModOptionsOrganizer
         {
             Widgets.DrawMenuSection(rect);
             Rect inner = rect.ContractedBy(5f);
-            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 24f),
+            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
                 "LillyModOptionsOrganizer_Categories".Translate());
+            Text.Font = GameFont.Tiny;
+            Widgets.Label(new Rect(inner.x, inner.y + 21f, inner.width, 29f),
+                "LillyModOptionsOrganizer_DragHelp".Translate());
+            Text.Font = GameFont.Small;
 
             const float addHeight = 29f;
-            float listY = inner.y + 26f;
+            float listY = inner.y + 51f;
             Rect listRect = new Rect(inner.x, listY, inner.width,
-                Mathf.Max(70f, inner.height - 26f - addHeight - 5f));
+                Mathf.Max(70f, inner.height - 51f - addHeight - 5f));
             Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 16f),
                 Mathf.Max(listRect.height, (5 + settings.Categories.Count) * 25f + 24f));
 
@@ -217,6 +222,12 @@ namespace Lilly.ModOptionsOrganizer
 
                 Rect row = new Rect(3f, y, viewRect.width - 6f, 23f);
                 DrawRowHighlight(row, selectedView == category.Id);
+                bool isDropTarget = dragging && Mouse.IsOver(row);
+                if (isDropTarget)
+                {
+                    dropCategoryId = category.Id;
+                    DrawDropTargetHighlight(row);
+                }
 
                 float indent = Mathf.Min(depth * 11f, row.width * 0.3f);
                 float x = row.x + 4f + indent;
@@ -238,12 +249,18 @@ namespace Lilly.ModOptionsOrganizer
                 }
 
                 string label = category.Name + " (" + CountInCategory(category.Id) + ")";
-                Rect labelRect = new Rect(x, row.y + 2f, Mathf.Max(0f, row.xMax - x - 4f), 19f);
+                float trailingWidth = isDropTarget ? 55f : 4f;
+                Rect labelRect = new Rect(x, row.y + 2f,
+                    Mathf.Max(0f, row.xMax - x - trailingWidth), 19f);
                 Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
+                if (isDropTarget)
+                {
+                    Rect dropLabel = new Rect(row.xMax - 54f, row.y + 2f, 50f, 19f);
+                    Text.Font = GameFont.Tiny;
+                    Widgets.Label(dropLabel, "LillyModOptionsOrganizer_DropHere".Translate());
+                    Text.Font = GameFont.Small;
+                }
                 TooltipHandler.TipRegion(row, category.Name);
-
-                if (dragging && Mouse.IsOver(row))
-                    dropCategoryId = category.Id;
 
                 Event e = Event.current;
                 if (e.type == EventType.MouseDown && e.button == 1 && row.Contains(e.mousePosition))
@@ -370,8 +387,25 @@ namespace Lilly.ModOptionsOrganizer
         {
             OrganizerModEntry entry = settings.GetOrCreateEntry(item.PackageId);
             bool isSelected = selected.Contains(item.PackageId);
+            bool isDragSource = dragging && dragPackageIds != null
+                && dragPackageIds.Contains(item.PackageId);
+            bool isDropTarget = dragging && !isDragSource && Mouse.IsOver(rect);
             Widgets.DrawMenuSection(rect);
             DrawRowHighlight(rect, isSelected);
+            if (isDragSource)
+                DrawDragSourceHighlight(rect);
+            if (isDropTarget)
+            {
+                dropPackageId = item.PackageId;
+                DrawDropTargetHighlight(rect);
+            }
+
+            Rect grip = new Rect(rect.x + 6f, rect.y + 5f, 20f, 20f);
+            Widgets.DrawMenuSection(grip);
+            Text.Anchor = TextAnchor.MiddleCenter;
+            Widgets.Label(grip, "≡");
+            Text.Anchor = TextAnchor.UpperLeft;
+            TooltipHandler.TipRegion(grip, "LillyModOptionsOrganizer_DragGripTooltip".Translate());
 
             Rect star = new Rect(rect.xMax - 29f, rect.y + 4f, 24f, 20f);
             if (Widgets.ButtonText(star, entry.Favorite ? "★" : "☆"))
@@ -380,8 +414,8 @@ namespace Lilly.ModOptionsOrganizer
                 Save();
             }
 
-            Rect name = new Rect(rect.x + 7f, rect.y + 5f,
-                Mathf.Max(35f, rect.width - 44f), 24f);
+            Rect name = new Rect(rect.x + 31f, rect.y + 5f,
+                Mathf.Max(35f, rect.width - 68f), 24f);
             Widgets.Label(name, Text.ClampTextWithEllipsis(name,
                 settings.GetDisplayName(item.PackageId, item.SettingsLabel)));
 
@@ -396,9 +430,68 @@ namespace Lilly.ModOptionsOrganizer
             Text.Font = GameFont.Small;
             TooltipHandler.TipRegion(rect, item.SettingsLabel + "\n" + item.PackageId + "\n" + item.Author);
 
-            if (dragging && Mouse.IsOver(rect))
-                dropPackageId = item.PackageId;
             HandleCardInput(rect, item);
+        }
+
+        private static void DrawDragSourceHighlight(Rect rect)
+        {
+            Color previous = GUI.color;
+            GUI.color = new Color(0.30f, 0.72f, 1f, 0.95f);
+            Widgets.DrawBox(rect, 3);
+            GUI.color = previous;
+        }
+
+        private static void DrawDropTargetHighlight(Rect rect)
+        {
+            Color previous = GUI.color;
+            GUI.color = new Color(0.24f, 0.68f, 1f, 0.18f);
+            Widgets.DrawBoxSolid(rect, GUI.color);
+            GUI.color = new Color(0.40f, 0.82f, 1f, 1f);
+            Widgets.DrawBox(rect, 3);
+            GUI.color = previous;
+        }
+
+        private void DrawDragPreview(Rect bounds)
+        {
+            if (!dragging || dragPackageIds == null || dragPackageIds.Count == 0)
+                return;
+
+            InstalledOption first = installed.FirstOrDefault(item =>
+                string.Equals(item.PackageId, dragPackageIds[0], StringComparison.OrdinalIgnoreCase));
+            string name = first == null
+                ? dragPackageIds[0]
+                : settings.GetDisplayName(first.PackageId, first.SettingsLabel);
+            string summary = dragPackageIds.Count == 1
+                ? name
+                : name + " 외 " + (dragPackageIds.Count - 1) + "개";
+
+            if (!string.IsNullOrEmpty(dropCategoryId))
+            {
+                OrganizerCategory category = settings.Categories.FirstOrDefault(
+                    item => item.Id == dropCategoryId);
+                if (category != null)
+                    summary += " → " + category.Name;
+            }
+            else if (!string.IsNullOrEmpty(dropPackageId))
+            {
+                InstalledOption target = installed.FirstOrDefault(item =>
+                    string.Equals(item.PackageId, dropPackageId, StringComparison.OrdinalIgnoreCase));
+                if (target != null)
+                    summary += " → " + settings.GetDisplayName(target.PackageId, target.SettingsLabel);
+            }
+
+            string label = "LillyModOptionsOrganizer_DragPreview".Translate(summary);
+            float width = Mathf.Min(370f, Mathf.Max(180f, bounds.width - 12f));
+            const float height = 34f;
+            Vector2 mouse = Event.current.mousePosition;
+            float x = Mathf.Clamp(mouse.x + 16f, bounds.xMin + 4f, bounds.xMax - width - 4f);
+            float y = Mathf.Clamp(mouse.y + 18f, bounds.yMin + 4f, bounds.yMax - height - 4f);
+            Rect preview = new Rect(x, y, width, height);
+            Widgets.DrawMenuSection(preview);
+            Rect labelRect = preview.ContractedBy(6f);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
+            Text.Anchor = TextAnchor.UpperLeft;
         }
 
         private void HandleCardInput(Rect rect, InstalledOption item)
