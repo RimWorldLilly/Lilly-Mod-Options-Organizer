@@ -223,7 +223,10 @@ namespace Lilly.ModOptionsOrganizer
                     Rect arrow = new Rect(x, row.y + 4f, 16f, 16f);
                     if (Widgets.ButtonImage(arrow,
                         category.Collapsed ? TexButton.Reveal : TexButton.Collapse, true, null))
+                    {
                         category.Collapsed = !category.Collapsed;
+                        Save();
+                    }
                     x = arrow.xMax + 2f;
                 }
                 else
