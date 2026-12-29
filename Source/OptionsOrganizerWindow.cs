@@ -1,0 +1,949 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Lilly.Framework.Tags;
+using Lilly.Framework.UI;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Lilly.ModOptionsOrganizer
+{
+    public sealed class OptionsOrganizerWindow : Window
+    {
+        private const string AllView = "__ALL__";
+        private const string FavoritesView = "__FAVORITES__";
+        private const string RecentView = "__RECENT__";
+        private const string UncategorizedView = "__UNCATEGORIZED__";
+        private const string HiddenView = "__HIDDEN__";
+        private const float SidebarWidth = 205f;
+        private const float ToolbarHeight = 36f;
+        private const float CardGap = 7f;
+        private const float GroupHeaderHeight = 27f;
+
+        private static readonly FieldInfo SelectedModField =
+            typeof(Dialog_ModSettings).GetField("selMod", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private readonly OptionsOrganizerMod owner;
+        private readonly OrganizerSettings settings;
+        private readonly List<InstalledOption> installed = new List<InstalledOption>();
+        private readonly List<InstalledOption> visibleUnique = new List<InstalledOption>();
+        private readonly HashSet<string> selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        private Vector2 listScroll;
+        private Vector2 categoryScroll;
+        private string selectedView = AllView;
+        private string searchText = string.Empty;
+        private string selectionAnchor;
+        private bool dragCandidate;
+        private bool dragging;
+        private Vector2 dragStart;
+        private List<string> dragPackageIds;
+        private string pendingClick;
+        private string dropCategoryId;
+        private string dropPackageId;
+
+        public override Vector2 InitialSize
+        {
+            get
+            {
+                float width = Mathf.Max(360f, Mathf.Min(2250f, global::Verse.UI.screenWidth - 48f));
+                float height = Mathf.Max(300f, Mathf.Min(1750f, global::Verse.UI.screenHeight - 48f));
+                return new Vector2(width, height);
+            }
+        }
+
+        public OptionsOrganizerWindow(OptionsOrganizerMod owner, OrganizerSettings settings)
+        {
+            this.owner = owner ?? throw new ArgumentNullException(nameof(owner));
+            this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
+            settings.EnsureDefaults();
+
+            forcePause = true;
+            absorbInputAroundWindow = true;
+            closeOnCancel = true;
+            closeOnAccept = false;
+            closeOnClickedOutside = false;
+            doCloseX = true;
+            draggable = true;
+            resizeable = true;
+            preventCameraMotion = true;
+
+            RefreshInstalled();
+        }
+
+        public override void DoWindowContents(Rect inRect)
+        {
+            settings.EnsureDefaults();
+            UpdateDrag(Event.current);
+
+            Rect root = inRect.ContractedBy(6f);
+            DrawToolbar(new Rect(root.x, root.y, root.width, ToolbarHeight));
+
+            float bodyY = root.y + ToolbarHeight + 6f;
+            float bodyHeight = Mathf.Max(80f, root.yMax - bodyY);
+            Rect left = new Rect(root.x, bodyY, SidebarWidth, bodyHeight);
+            Rect right = new Rect(left.xMax + 7f, bodyY,
+                Mathf.Max(80f, root.xMax - left.xMax - 7f), bodyHeight);
+
+            dropCategoryId = null;
+            dropPackageId = null;
+            DrawSidebar(left);
+            DrawCards(right);
+            FinishDrag(Event.current);
+        }
+
+        private void DrawToolbar(Rect rect)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(4f);
+            const float choiceWidth = 108f;
+            const float refreshWidth = 32f;
+            const float gap = 5f;
+            float searchWidth = Mathf.Min(390f, Mathf.Max(150f,
+                inner.width - 49f - choiceWidth * 3f - refreshWidth - gap * 4f));
+
+            Widgets.Label(new Rect(inner.x, inner.y + 3f, 48f, 25f),
+                "LillyModOptionsOrganizer_SearchLabel".Translate());
+            searchText = Widgets.TextField(
+                new Rect(inner.x + 49f, inner.y + 1f, searchWidth, 28f), searchText);
+
+            float x = inner.x + 49f + searchWidth + gap;
+            ToolbarButton(new Rect(x, inner.y + 1f, choiceWidth, 28f),
+                "LillyModOptionsOrganizer_GroupBy".Translate() + ": " + GroupLabel(settings.GroupMode),
+                OpenGroupMenu);
+            x += choiceWidth + gap;
+            ToolbarButton(new Rect(x, inner.y + 1f, choiceWidth, 28f),
+                "LillyModOptionsOrganizer_SortBy".Translate() + ": " + SortLabel(settings.SortMode),
+                OpenSortMenu);
+            x += choiceWidth + gap;
+            ToolbarButton(new Rect(x, inner.y + 1f, choiceWidth, 28f),
+                "LillyModOptionsOrganizer_Density".Translate() + ": " + DensityLabel(settings.CardDensity),
+                OpenDensityMenu);
+            x += choiceWidth + gap;
+
+            if (Widgets.ButtonText(new Rect(x, inner.y + 1f, refreshWidth, 28f), "↻"))
+                RefreshInstalled();
+
+            Rect status = new Rect(inner.xMax - 150f, inner.y + 2f, 144f, 24f);
+            Text.Anchor = TextAnchor.MiddleRight;
+            Widgets.Label(status, "LillyModOptionsOrganizer_SelectedCount".Translate(selected.Count));
+            Text.Anchor = TextAnchor.UpperLeft;
+        }
+
+        private static void ToolbarButton(Rect rect, string label, Action action)
+        {
+            if (Widgets.ButtonText(rect, label))
+                action?.Invoke();
+        }
+
+        private void DrawSidebar(Rect rect)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(5f);
+            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 24f),
+                "LillyModOptionsOrganizer_Categories".Translate());
+
+            const float addHeight = 29f;
+            float listY = inner.y + 26f;
+            Rect listRect = new Rect(inner.x, listY, inner.width,
+                Mathf.Max(70f, inner.height - 26f - addHeight - 5f));
+            Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 16f),
+                Mathf.Max(listRect.height, (5 + settings.Categories.Count) * 25f + 24f));
+
+            Widgets.BeginScrollView(listRect, ref categoryScroll, viewRect);
+            float y = 4f;
+            DrawSpecialRow(viewRect, ref y, AllView,
+                "LillyModOptionsOrganizer_AllMods".Translate(), CountSpecial(AllView));
+            DrawSpecialRow(viewRect, ref y, FavoritesView,
+                "LillyModOptionsOrganizer_Favorites".Translate(), CountSpecial(FavoritesView));
+            DrawSpecialRow(viewRect, ref y, RecentView,
+                "LillyModOptionsOrganizer_Recent".Translate(), CountSpecial(RecentView));
+            DrawSpecialRow(viewRect, ref y, UncategorizedView,
+                "LillyModOptionsOrganizer_Uncategorized".Translate(), CountSpecial(UncategorizedView));
+            DrawSpecialRow(viewRect, ref y, HiddenView,
+                "LillyModOptionsOrganizer_Hidden".Translate(), CountSpecial(HiddenView));
+
+            if (settings.Categories.Count > 0)
+            {
+                Widgets.DrawBoxSolid(new Rect(4f, y + 3f, viewRect.width - 8f, 1f),
+                    new Color(0.55f, 0.55f, 0.55f, 0.6f));
+                y += 9f;
+            }
+
+            DrawCategoryTree(viewRect, ref y, string.Empty, 0,
+                new HashSet<string>(StringComparer.Ordinal));
+            Widgets.EndScrollView();
+
+            Rect add = new Rect(inner.x, inner.yMax - addHeight, inner.width, addHeight);
+            if (Widgets.ButtonText(add, "LillyModOptionsOrganizer_AddCategory".Translate()))
+                OpenCategoryNameDialog(string.Empty, null);
+        }
+
+        private void DrawSpecialRow(Rect viewRect, ref float y, string id, string label, int count)
+        {
+            Rect row = new Rect(3f, y, viewRect.width - 6f, 23f);
+            DrawRowHighlight(row, selectedView == id);
+            Widgets.Label(new Rect(row.x + 5f, row.y + 2f, row.width - 10f, 19f),
+                Text.ClampTextWithEllipsis(row, label + " (" + count + ")"));
+            if (Widgets.ButtonInvisible(row))
+            {
+                selectedView = id;
+                listScroll = Vector2.zero;
+                selected.Clear();
+            }
+            y += 25f;
+        }
+
+        private void DrawCategoryTree(Rect viewRect, ref float y, string parentId,
+            int depth, HashSet<string> visited)
+        {
+            List<OrganizerCategory> children = settings.Categories
+                .Where(category => string.Equals(category.ParentId ?? string.Empty, parentId,
+                    StringComparison.Ordinal))
+                .OrderBy(category => category.Order)
+                .ThenBy(category => category.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (OrganizerCategory category in children)
+            {
+                if (category == null || !visited.Add(category.Id))
+                    continue;
+
+                Rect row = new Rect(3f, y, viewRect.width - 6f, 23f);
+                DrawRowHighlight(row, selectedView == category.Id);
+
+                float indent = Mathf.Min(depth * 11f, row.width * 0.3f);
+                float x = row.x + 4f + indent;
+                bool hasChildren = settings.Categories.Any(item => item.ParentId == category.Id);
+                if (hasChildren)
+                {
+                    Rect arrow = new Rect(x, row.y + 4f, 16f, 16f);
+                    if (Widgets.ButtonImage(arrow,
+                        category.Collapsed ? TexButton.Reveal : TexButton.Collapse, true, null))
+                        category.Collapsed = !category.Collapsed;
+                    x = arrow.xMax + 2f;
+                }
+                else
+                {
+                    x += 18f;
+                }
+
+                string label = category.Name + " (" + CountInCategory(category.Id) + ")";
+                Rect labelRect = new Rect(x, row.y + 2f, Mathf.Max(0f, row.xMax - x - 4f), 19f);
+                Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
+                TooltipHandler.TipRegion(row, category.Name);
+
+                if (dragging && Mouse.IsOver(row))
+                    dropCategoryId = category.Id;
+
+                Event e = Event.current;
+                if (e.type == EventType.MouseDown && e.button == 1 && row.Contains(e.mousePosition))
+                {
+                    OpenCategoryContextMenu(category);
+                    e.Use();
+                }
+                else if (!dragging && Widgets.ButtonInvisible(labelRect))
+                {
+                    selectedView = category.Id;
+                    listScroll = Vector2.zero;
+                    selected.Clear();
+                }
+
+                y += 25f;
+                if (!category.Collapsed)
+                    DrawCategoryTree(viewRect, ref y, category.Id, depth + 1, visited);
+            }
+        }
+
+        private static void DrawRowHighlight(Rect rect, bool selected)
+        {
+            if (selected) Widgets.DrawHighlightSelected(rect);
+            else if (Mouse.IsOver(rect)) Widgets.DrawHighlight(rect);
+        }
+
+        private void DrawCards(Rect rect)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(5f);
+            List<ModGroup> groups = BuildGroups();
+
+            visibleUnique.Clear();
+            foreach (ModGroup group in groups)
+            foreach (InstalledOption item in group.Items)
+                if (!visibleUnique.Any(existing => existing.PackageId == item.PackageId))
+                    visibleUnique.Add(item);
+
+            int columns = GetColumnCount(inner.width);
+            float cardWidth = (inner.width - 18f - CardGap * (columns - 1)) / columns;
+            float cardHeight = GetCardHeight();
+            float totalHeight = 6f;
+            foreach (ModGroup group in groups)
+            {
+                if (settings.GroupMode != OrganizerGroupMode.None)
+                    totalHeight += GroupHeaderHeight;
+                if (!settings.CollapsedGroupKeys.Contains(group.Key))
+                {
+                    int rows = Mathf.CeilToInt(group.Items.Count / (float)columns);
+                    totalHeight += rows * cardHeight + Mathf.Max(0, rows - 1) * CardGap + 7f;
+                }
+            }
+
+            Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, inner.width - 18f),
+                Mathf.Max(inner.height, groups.Count == 0 ? 60f : totalHeight));
+            Widgets.BeginScrollView(inner, ref listScroll, viewRect);
+
+            float y = 4f;
+            foreach (ModGroup group in groups)
+            {
+                if (settings.GroupMode != OrganizerGroupMode.None)
+                {
+                    Rect header = new Rect(2f, y, viewRect.width - 4f, GroupHeaderHeight - 2f);
+                    bool collapsed = settings.CollapsedGroupKeys.Contains(group.Key);
+                    DrawRowHighlight(header, false);
+                    Widgets.Label(new Rect(header.x + 7f, header.y + 3f,
+                        header.width - 14f, 20f),
+                        (collapsed ? "▸ " : "▾ ") + group.Label + " (" + group.Items.Count + ")");
+                    if (Widgets.ButtonInvisible(header))
+                        ToggleGroup(group.Key);
+                    y += GroupHeaderHeight;
+                }
+
+                if (settings.CollapsedGroupKeys.Contains(group.Key))
+                    continue;
+
+                for (int i = 0; i < group.Items.Count; i++)
+                {
+                    int row = i / columns;
+                    int col = i % columns;
+                    Rect card = new Rect(2f + col * (cardWidth + CardGap),
+                        y + row * (cardHeight + CardGap), cardWidth, cardHeight);
+                    DrawCard(card, group.Items[i]);
+                }
+
+                int groupRows = Mathf.CeilToInt(group.Items.Count / (float)columns);
+                y += groupRows * cardHeight + Mathf.Max(0, groupRows - 1) * CardGap + 7f;
+            }
+
+            if (groups.Count == 0)
+                Widgets.Label(new Rect(12f, 12f, viewRect.width - 24f, 28f),
+                    "LillyModOptionsOrganizer_NoResults".Translate());
+
+            Widgets.EndScrollView();
+            Widgets.Label(new Rect(inner.x + 4f, inner.yMax - 19f, inner.width - 8f, 17f),
+                "LillyModOptionsOrganizer_VisibleCount".Translate(visibleUnique.Count, installed.Count));
+        }
+
+        private void DrawCard(Rect rect, InstalledOption item)
+        {
+            OrganizerModEntry entry = settings.GetOrCreateEntry(item.PackageId);
+            bool isSelected = selected.Contains(item.PackageId);
+            Widgets.DrawMenuSection(rect);
+            DrawRowHighlight(rect, isSelected);
+
+            Rect star = new Rect(rect.xMax - 29f, rect.y + 4f, 24f, 20f);
+            if (Widgets.ButtonText(star, entry.Favorite ? "★" : "☆"))
+            {
+                entry.Favorite = !entry.Favorite;
+                Save();
+            }
+
+            Rect name = new Rect(rect.x + 7f, rect.y + 5f,
+                Mathf.Max(35f, rect.width - 44f), 24f);
+            Widgets.Label(name, Text.ClampTextWithEllipsis(name,
+                settings.GetDisplayName(item.PackageId, item.SettingsLabel)));
+
+            Rect author = new Rect(rect.x + 7f, rect.y + 29f, rect.width - 14f, 17f);
+            Text.Font = GameFont.Tiny;
+            string subtitle = item.Author.NullOrEmpty() ? item.MetadataName : item.Author;
+            Widgets.Label(author, Text.ClampTextWithEllipsis(author, subtitle));
+
+            Rect tags = new Rect(rect.x + 7f, rect.yMax - 23f, rect.width - 14f, 19f);
+            FrameworkTagWidgets.DrawChips(tags, settings.Tags,
+                settings.TagAssignments.GetTagIds(item.PackageId), maxVisible: 4);
+            Text.Font = GameFont.Small;
+            TooltipHandler.TipRegion(rect, item.SettingsLabel + "\n" + item.PackageId + "\n" + item.Author);
+
+            if (dragging && Mouse.IsOver(rect))
+                dropPackageId = item.PackageId;
+            HandleCardInput(rect, item);
+        }
+
+        private void HandleCardInput(Rect rect, InstalledOption item)
+        {
+            Event e = Event.current;
+            if (e.type != EventType.MouseDown || !rect.Contains(e.mousePosition))
+                return;
+
+            if (e.button == 1)
+            {
+                OpenModContextMenu(item);
+                e.Use();
+                return;
+            }
+            if (e.button != 0)
+                return;
+
+            if (e.control)
+            {
+                if (!selected.Add(item.PackageId))
+                    selected.Remove(item.PackageId);
+                selectionAnchor = item.PackageId;
+                e.Use();
+                return;
+            }
+            if (e.shift)
+            {
+                SelectRange(item.PackageId);
+                e.Use();
+                return;
+            }
+
+            if (!selected.Contains(item.PackageId))
+            {
+                selected.Clear();
+                selected.Add(item.PackageId);
+            }
+            selectionAnchor = item.PackageId;
+            pendingClick = item.PackageId;
+            dragPackageIds = selected.ToList();
+            dragStart = e.mousePosition;
+            dragCandidate = true;
+            dragging = false;
+            e.Use();
+        }
+
+        private void UpdateDrag(Event e)
+        {
+            if (!dragCandidate || e == null || e.type != EventType.MouseDrag)
+                return;
+            if (!dragging && (e.mousePosition - dragStart).sqrMagnitude > 64f)
+                dragging = true;
+            if (dragging) e.Use();
+        }
+
+        private void FinishDrag(Event e)
+        {
+            if (!dragCandidate || e == null || e.type != EventType.MouseUp || e.button != 0)
+                return;
+
+            if (dragging)
+            {
+                if (!string.IsNullOrEmpty(dropCategoryId))
+                {
+                    bool move = e.shift;
+                    foreach (string id in dragPackageIds ?? new List<string>())
+                        settings.SetCategoryMembership(id, dropCategoryId, true, move);
+                    Save();
+                }
+                else if (!string.IsNullOrEmpty(dropPackageId))
+                {
+                    ReorderManualEntries(dragPackageIds, dropPackageId);
+                }
+            }
+            else if (!string.IsNullOrEmpty(pendingClick))
+            {
+                InstalledOption target = installed.FirstOrDefault(item => item.PackageId == pendingClick);
+                if (target != null) OpenModSettings(target);
+            }
+
+            dragCandidate = false;
+            dragging = false;
+            pendingClick = null;
+            dragPackageIds = null;
+            dropCategoryId = null;
+            dropPackageId = null;
+            e.Use();
+        }
+
+        private void ReorderManualEntries(List<string> packageIds, string targetPackageId)
+        {
+            if (packageIds == null || packageIds.Count == 0 || packageIds.Contains(targetPackageId))
+                return;
+
+            List<OrganizerModEntry> ordered = settings.ModEntries
+                .OrderBy(entry => entry.ManualOrder)
+                .ThenBy(entry => entry.PackageId, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            List<OrganizerModEntry> moving = ordered.Where(entry =>
+                packageIds.Contains(entry.PackageId, StringComparer.OrdinalIgnoreCase)).ToList();
+            if (moving.Count == 0) return;
+
+            ordered.RemoveAll(entry => packageIds.Contains(entry.PackageId, StringComparer.OrdinalIgnoreCase));
+            int targetIndex = ordered.FindIndex(entry =>
+                string.Equals(entry.PackageId, targetPackageId, StringComparison.OrdinalIgnoreCase));
+            if (targetIndex < 0) targetIndex = ordered.Count;
+            ordered.InsertRange(targetIndex, moving);
+            for (int i = 0; i < ordered.Count; i++)
+                ordered[i].ManualOrder = i;
+
+            settings.SortMode = OrganizerSortMode.Manual;
+            Save();
+        }
+
+        private void SelectRange(string packageId)
+        {
+            if (string.IsNullOrEmpty(selectionAnchor))
+            {
+                selected.Add(packageId);
+                selectionAnchor = packageId;
+                return;
+            }
+
+            int first = visibleUnique.FindIndex(item => item.PackageId == selectionAnchor);
+            int last = visibleUnique.FindIndex(item => item.PackageId == packageId);
+            if (first < 0 || last < 0)
+            {
+                selected.Add(packageId);
+                return;
+            }
+
+            selected.Clear();
+            for (int i = Math.Min(first, last); i <= Math.Max(first, last); i++)
+                selected.Add(visibleUnique[i].PackageId);
+        }
+
+        private void OpenModSettings(InstalledOption item)
+        {
+            if (item?.Handle == null) return;
+            settings.MarkOpened(item.PackageId);
+            Save();
+
+            var dialog = new Dialog_ModSettings();
+            if (SelectedModField != null)
+                SelectedModField.SetValue(dialog, item.Handle);
+            else
+                Log.Warning("[Lilly Mod Options Organizer] Dialog_ModSettings.selMod was not found. The vanilla selector will be shown.");
+            Find.WindowStack.Add(dialog);
+        }
+
+        private void OpenModContextMenu(InstalledOption item)
+        {
+            List<string> targets = selected.Contains(item.PackageId) && selected.Count > 0
+                ? selected.ToList() : new List<string> { item.PackageId };
+            var options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption("LillyModOptionsOrganizer_OpenSettings".Translate(), () => OpenModSettings(item)),
+                new FloatMenuOption("LillyModOptionsOrganizer_ToggleFavorite".Translate(), () =>
+                {
+                    bool next = !settings.GetOrCreateEntry(item.PackageId).Favorite;
+                    foreach (string id in targets) settings.GetOrCreateEntry(id).Favorite = next;
+                    Save();
+                }),
+                new FloatMenuOption("LillyModOptionsOrganizer_Rename".Translate(), () => RenameMod(item)),
+                new FloatMenuOption("LillyModOptionsOrganizer_AddToCategory".Translate(), () => CategoryAssignmentMenu(targets, false)),
+                new FloatMenuOption("LillyModOptionsOrganizer_MoveToCategory".Translate(), () => CategoryAssignmentMenu(targets, true)),
+                new FloatMenuOption("LillyModOptionsOrganizer_ManageTags".Translate(), () =>
+                    Find.WindowStack.Add(new FrameworkTagSelectionWindow(
+                        settings.Tags, settings.TagAssignments, targets, Save,
+                        "LillyModOptionsOrganizer_ManageTags".Translate()))),
+                new FloatMenuOption("LillyModOptionsOrganizer_ManageTagDefinitions".Translate(), () =>
+                    Find.WindowStack.Add(new FrameworkTagManagerWindow(settings.Tags, settings.TagAssignments, Save))),
+                new FloatMenuOption("LillyModOptionsOrganizer_ToggleHidden".Translate(), () =>
+                {
+                    bool next = !settings.GetOrCreateEntry(item.PackageId).Hidden;
+                    foreach (string id in targets) settings.GetOrCreateEntry(id).Hidden = next;
+                    Save();
+                })
+            };
+
+            if (!IsSpecialView(selectedView) && selectedView != AllView)
+                options.Add(new FloatMenuOption("LillyModOptionsOrganizer_RemoveFromCategory".Translate(), () =>
+                {
+                    foreach (string id in targets)
+                        settings.SetCategoryMembership(id, selectedView, false, false);
+                    Save();
+                }));
+
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void RenameMod(InstalledOption item)
+        {
+            OrganizerModEntry entry = settings.GetOrCreateEntry(item.PackageId);
+            Find.WindowStack.Add(new OrganizerTextInputWindow(
+                "LillyModOptionsOrganizer_RenameTitle".Translate(),
+                entry.CustomDisplayName.NullOrEmpty() ? item.SettingsLabel : entry.CustomDisplayName,
+                name =>
+                {
+                    entry.CustomDisplayName = string.Equals(name, item.SettingsLabel, StringComparison.Ordinal)
+                        ? string.Empty : name;
+                    Save();
+                }));
+        }
+
+        private void CategoryAssignmentMenu(List<string> packageIds, bool move)
+        {
+            List<FloatMenuOption> options = settings.Categories.OrderBy(category => category.Order)
+                .Select(category => new FloatMenuOption(category.Name, () =>
+                {
+                    foreach (string id in packageIds)
+                        settings.SetCategoryMembership(id, category.Id, true, move);
+                    Save();
+                })).ToList();
+
+            if (options.Count == 0)
+            {
+                Messages.Message("LillyModOptionsOrganizer_NoCategories".Translate(),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void OpenCategoryContextMenu(OrganizerCategory category)
+        {
+            var options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption("LillyModOptionsOrganizer_AddChildCategory".Translate(),
+                    () => OpenCategoryNameDialog(category.Id, null)),
+                new FloatMenuOption("LillyModOptionsOrganizer_RenameCategory".Translate(),
+                    () => OpenCategoryNameDialog(null, category)),
+                new FloatMenuOption("LillyModOptionsOrganizer_DeleteCategory".Translate(),
+                    () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                        "LillyModOptionsOrganizer_DeleteCategoryConfirm".Translate(category.Name),
+                        () =>
+                        {
+                            settings.RemoveCategory(category.Id);
+                            if (selectedView == category.Id) selectedView = AllView;
+                            Save();
+                        })))
+            };
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void OpenCategoryNameDialog(string parentId, OrganizerCategory rename)
+        {
+            Find.WindowStack.Add(new OrganizerTextInputWindow(
+                (rename == null ? "LillyModOptionsOrganizer_AddCategoryTitle" : "LillyModOptionsOrganizer_RenameCategoryTitle").Translate(),
+                rename?.Name ?? string.Empty,
+                name =>
+                {
+                    bool valid = rename == null
+                        ? settings.TryCreateCategory(name, parentId, out _)
+                        : settings.TryRenameCategory(rename.Id, name);
+                    if (!valid)
+                    {
+                        Messages.Message("LillyModOptionsOrganizer_DuplicateCategory".Translate(),
+                            MessageTypeDefOf.RejectInput, false);
+                        return;
+                    }
+                    Save();
+                }));
+        }
+
+        private void OpenGroupMenu()
+        {
+            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+            {
+                GroupOption(OrganizerGroupMode.None),
+                GroupOption(OrganizerGroupMode.Author),
+                GroupOption(OrganizerGroupMode.Source),
+                GroupOption(OrganizerGroupMode.Tag)
+            }));
+        }
+
+        private FloatMenuOption GroupOption(OrganizerGroupMode mode)
+        {
+            return new FloatMenuOption(GroupLabel(mode), () =>
+            {
+                settings.GroupMode = mode;
+                listScroll = Vector2.zero;
+                Save();
+            });
+        }
+
+        private void OpenSortMenu()
+        {
+            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+            {
+                SortOption(OrganizerSortMode.Manual),
+                SortOption(OrganizerSortMode.Name),
+                SortOption(OrganizerSortMode.Author),
+                SortOption(OrganizerSortMode.Recent)
+            }));
+        }
+
+        private FloatMenuOption SortOption(OrganizerSortMode mode)
+        {
+            return new FloatMenuOption(SortLabel(mode), () =>
+            {
+                settings.SortMode = mode;
+                listScroll = Vector2.zero;
+                Save();
+            });
+        }
+
+        private void OpenDensityMenu()
+        {
+            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+            {
+                DensityOption(OrganizerCardDensity.Spacious),
+                DensityOption(OrganizerCardDensity.Normal),
+                DensityOption(OrganizerCardDensity.Compact)
+            }));
+        }
+
+        private FloatMenuOption DensityOption(OrganizerCardDensity mode)
+        {
+            return new FloatMenuOption(DensityLabel(mode), () =>
+            {
+                settings.CardDensity = mode;
+                listScroll = Vector2.zero;
+                Save();
+            });
+        }
+
+        private List<ModGroup> BuildGroups()
+        {
+            List<InstalledOption> filtered = installed.Where(MatchesView).Where(MatchesSearch).ToList();
+
+            switch (settings.SortMode)
+            {
+                case OrganizerSortMode.Manual:
+                    filtered = filtered.OrderBy(item => settings.GetOrCreateEntry(item.PackageId).ManualOrder)
+                        .ThenBy(DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+                    break;
+                case OrganizerSortMode.Author:
+                    filtered = filtered.OrderBy(item => item.Author, StringComparer.OrdinalIgnoreCase)
+                        .ThenBy(DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+                    break;
+                case OrganizerSortMode.Recent:
+                    filtered = filtered.OrderByDescending(item =>
+                            settings.GetOrCreateEntry(item.PackageId).LastOpenedUtc, StringComparer.Ordinal)
+                        .ThenBy(DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+                    break;
+                default:
+                    filtered = filtered.OrderBy(DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+                    break;
+            }
+
+            var groups = new List<ModGroup>();
+            if (settings.GroupMode == OrganizerGroupMode.None)
+            {
+                if (filtered.Count > 0) groups.Add(new ModGroup("__ALL_GROUP__", string.Empty, filtered));
+                return groups;
+            }
+
+            if (settings.GroupMode == OrganizerGroupMode.Tag)
+            {
+                var tagged = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (FrameworkTagDefinition tag in settings.Tags.GetOrderedTags())
+                {
+                    List<InstalledOption> members = filtered.Where(item =>
+                        settings.TagAssignments.IsAssigned(item.PackageId, tag.Id)).ToList();
+                    if (members.Count == 0) continue;
+                    foreach (InstalledOption member in members) tagged.Add(member.PackageId);
+                    groups.Add(new ModGroup("tag:" + tag.Id, tag.Name, members));
+                }
+
+                List<InstalledOption> untagged = filtered.Where(item => !tagged.Contains(item.PackageId)).ToList();
+                if (untagged.Count > 0)
+                    groups.Add(new ModGroup("__NO_TAG__", "LillyModOptionsOrganizer_NoTag".Translate(), untagged));
+                return groups.OrderBy(group => group.Label, StringComparer.OrdinalIgnoreCase).ToList();
+            }
+
+            IEnumerable<IGrouping<string, InstalledOption>> grouped =
+                settings.GroupMode == OrganizerGroupMode.Author
+                    ? filtered.GroupBy(item => item.Author.NullOrEmpty() ? "Unknown" : item.Author, StringComparer.OrdinalIgnoreCase)
+                    : filtered.GroupBy(item => item.Source.NullOrEmpty() ? "Unknown" : item.Source, StringComparer.OrdinalIgnoreCase);
+
+            foreach (IGrouping<string, InstalledOption> group in grouped)
+                groups.Add(new ModGroup(settings.GroupMode + ":" + group.Key, group.Key, group.ToList()));
+            return groups.OrderBy(group => group.Label, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        private bool MatchesView(InstalledOption item)
+        {
+            OrganizerModEntry entry = settings.FindEntry(item.PackageId);
+            if (selectedView == HiddenView) return entry != null && entry.Hidden;
+            if (entry != null && entry.Hidden) return false;
+            if (selectedView == AllView) return true;
+            if (selectedView == FavoritesView) return entry != null && entry.Favorite;
+            if (selectedView == RecentView) return entry != null && !entry.LastOpenedUtc.NullOrEmpty();
+            if (selectedView == UncategorizedView) return entry == null || entry.CategoryIds.Count == 0;
+            return entry != null && entry.CategoryIds.Contains(selectedView, StringComparer.Ordinal);
+        }
+
+        private bool MatchesSearch(InstalledOption item)
+        {
+            if (searchText.NullOrEmpty()) return true;
+            string query = searchText.Trim();
+            if (query.Length == 0) return true;
+
+            if (Contains(DisplayName(item), query) || Contains(item.SettingsLabel, query)
+                || Contains(item.MetadataName, query) || Contains(item.Author, query)
+                || Contains(item.PackageId, query) || Contains(item.Source, query))
+                return true;
+
+            foreach (string tagId in settings.TagAssignments.GetTagIds(item.PackageId))
+            {
+                FrameworkTagDefinition tag = settings.Tags.Find(tagId);
+                if (tag != null && Contains(tag.Name, query)) return true;
+            }
+            return false;
+        }
+
+        private string DisplayName(InstalledOption item)
+        {
+            return settings.GetDisplayName(item.PackageId, item.SettingsLabel);
+        }
+
+        private static bool Contains(string source, string query)
+        {
+            return !string.IsNullOrEmpty(source)
+                && source.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private int GetColumnCount(float width)
+        {
+            float minWidth = settings.CardDensity == OrganizerCardDensity.Spacious ? 360f
+                : settings.CardDensity == OrganizerCardDensity.Compact ? 205f : 285f;
+            return Mathf.Clamp(Mathf.FloorToInt((width - 18f + CardGap) / (minWidth + CardGap)), 2, 6);
+        }
+
+        private float GetCardHeight()
+        {
+            return settings.CardDensity == OrganizerCardDensity.Spacious ? 100f
+                : settings.CardDensity == OrganizerCardDensity.Compact ? 78f : 88f;
+        }
+
+        private int CountInCategory(string id)
+        {
+            return installed.Count(item => settings.IsInCategory(item.PackageId, id));
+        }
+
+        private int CountSpecial(string id)
+        {
+            if (id == FavoritesView)
+                return installed.Count(item => settings.FindEntry(item.PackageId)?.Favorite == true
+                    && settings.FindEntry(item.PackageId)?.Hidden != true);
+            if (id == RecentView)
+                return installed.Count(item =>
+                {
+                    OrganizerModEntry entry = settings.FindEntry(item.PackageId);
+                    return entry != null && !entry.LastOpenedUtc.NullOrEmpty() && !entry.Hidden;
+                });
+            if (id == UncategorizedView)
+                return installed.Count(item =>
+                {
+                    OrganizerModEntry entry = settings.FindEntry(item.PackageId);
+                    return (entry == null || entry.CategoryIds.Count == 0) && (entry == null || !entry.Hidden);
+                });
+            if (id == HiddenView)
+                return installed.Count(item => settings.FindEntry(item.PackageId)?.Hidden == true);
+            return installed.Count(item => settings.FindEntry(item.PackageId)?.Hidden != true);
+        }
+
+        private void ToggleGroup(string key)
+        {
+            if (!settings.CollapsedGroupKeys.Remove(key))
+                settings.CollapsedGroupKeys.Add(key);
+            Save();
+        }
+
+        private void RefreshInstalled()
+        {
+            installed.Clear();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Mod handle in LoadedModManager.ModHandles)
+            {
+                if (handle == null || handle.Content == null) continue;
+
+                string settingsLabel;
+                try { settingsLabel = handle.SettingsCategory(); }
+                catch (Exception exception)
+                {
+                    Log.Warning("[Lilly Mod Options Organizer] A mod settings category could not be read: " + exception);
+                    continue;
+                }
+                if (settingsLabel.NullOrEmpty()) continue;
+
+                ModMetaData meta = ModLister.GetModWithIdentifier(handle.Content.Identifier);
+                string packageId = meta?.PackageId;
+                if (packageId.NullOrEmpty()) packageId = handle.Content.Identifier;
+                if (packageId.NullOrEmpty() || !seen.Add(packageId)) continue;
+
+                installed.Add(new InstalledOption
+                {
+                    Handle = handle,
+                    PackageId = packageId,
+                    SettingsLabel = settingsLabel,
+                    MetadataName = meta?.Name ?? handle.Content.Name,
+                    Author = meta?.Author ?? string.Empty,
+                    Source = meta?.Source.ToString() ?? string.Empty
+                });
+                settings.GetOrCreateEntry(packageId);
+            }
+            Save();
+        }
+
+        private void Save()
+        {
+            settings.EnsureDefaults();
+            owner.WriteSettings();
+        }
+
+        private static bool IsSpecialView(string id)
+        {
+            return id == AllView || id == FavoritesView || id == RecentView
+                || id == UncategorizedView || id == HiddenView;
+        }
+
+        private static string GroupLabel(OrganizerGroupMode mode)
+        {
+            switch (mode)
+            {
+                case OrganizerGroupMode.Author: return "LillyModOptionsOrganizer_GroupAuthor".Translate();
+                case OrganizerGroupMode.Source: return "LillyModOptionsOrganizer_GroupSource".Translate();
+                case OrganizerGroupMode.Tag: return "LillyModOptionsOrganizer_GroupTag".Translate();
+                default: return "LillyModOptionsOrganizer_GroupNone".Translate();
+            }
+        }
+
+        private static string SortLabel(OrganizerSortMode mode)
+        {
+            switch (mode)
+            {
+                case OrganizerSortMode.Manual: return "LillyModOptionsOrganizer_SortManual".Translate();
+                case OrganizerSortMode.Author: return "LillyModOptionsOrganizer_SortAuthor".Translate();
+                case OrganizerSortMode.Recent: return "LillyModOptionsOrganizer_SortRecent".Translate();
+                default: return "LillyModOptionsOrganizer_SortName".Translate();
+            }
+        }
+
+        private static string DensityLabel(OrganizerCardDensity mode)
+        {
+            switch (mode)
+            {
+                case OrganizerCardDensity.Spacious: return "LillyModOptionsOrganizer_DensitySpacious".Translate();
+                case OrganizerCardDensity.Compact: return "LillyModOptionsOrganizer_DensityCompact".Translate();
+                default: return "LillyModOptionsOrganizer_DensityNormal".Translate();
+            }
+        }
+
+        private sealed class InstalledOption
+        {
+            public Mod Handle;
+            public string PackageId;
+            public string SettingsLabel;
+            public string MetadataName;
+            public string Author;
+            public string Source;
+        }
+
+        private sealed class ModGroup
+        {
+            public string Key;
+            public string Label;
+            public List<InstalledOption> Items;
+            public ModGroup(string key, string label, List<InstalledOption> items)
+            {
+                Key = key;
+                Label = label;
+                Items = items ?? new List<InstalledOption>();
+            }
+        }
+    }
+}
