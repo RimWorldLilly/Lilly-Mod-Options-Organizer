@@ -6,7 +6,7 @@ RimWorld 1.7 mod that opens the Organizer from three places: immediately after M
 
 ## Features
 - Organizer window targets 2.5x the vanilla Mod Options dialog dimensions, limited by available screen size.
-- The title-screen entry is inserted directly after the vanilla Mods button; the in-game entry is inserted directly after Options. Both open the same Organizer window through Lilly Framework's shared menu registration APIs.
+- The title-screen entry is inserted directly after the vanilla Mods button; the in-game entry is inserted directly after Options. Both open the same Organizer window through Lilly Framework's shared menu registration APIs. Button label and tooltip translation keys are passed directly to the Framework, which resolves them when drawing the buttons.
 - Narrow nested-category sidebar and responsive multi-column cards; normal density targets four columns on a 2.5x window.
 - User categories with nested subcategories and many-to-many mod membership.
 - Favorite, recent-use, hidden entries, and custom display labels.

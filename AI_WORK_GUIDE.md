@@ -10,7 +10,7 @@
 
 ## Responsibility
 - Do not replace or rewrite the vanilla Mod Options dialog or individual mod settings windows.
-- Register the Organizer in all three intended locations through Lilly Framework: `MainMenuButtonRegistry.RegisterAfter("Mods", ...)` for the title screen, `InGameMenuButtonRegistry.RegisterAfter("Options".Translate().ToString(), ...)` for the in-game menu, and `ModOptionsMenuEntryRegistry.Register(...)` below the vanilla Mod Options entry in the game settings dialog.
+- Register the Organizer in all three intended locations through Lilly Framework: `MainMenuButtonRegistry.RegisterAfter("Mods", ...)` for the title screen, `InGameMenuButtonRegistry.RegisterAfter("Options", ...)` for the in-game menu, and `ModOptionsMenuEntryRegistry.Register(...)` below the vanilla Mod Options entry in the game settings dialog. Pass label and tooltip translation keys without calling `.Translate()` at registration; Framework resolves them at draw time.
 - Open the target mod's existing `Dialog_ModSettings` UI; reflection for the selected mod field must have a safe vanilla-selector fallback.
 - Use PackageId as the persistent mod identity. Never store by display name or SettingsCategory text.
 - Category membership is many-to-many. One mod may belong to several categories.
