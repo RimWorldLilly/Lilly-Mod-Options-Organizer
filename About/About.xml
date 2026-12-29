@@ -5,7 +5,7 @@
   <packageId>Lilly.ModOptionsOrganizer</packageId>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modIconPath>Lilly_64</modIconPath>
-  <modVersion>0.2.10</modVersion>
+  <modVersion>0.2.11</modVersion>
   <description>
 Organizes the vanilla Mod Options entry list without replacing individual mod settings windows.
 

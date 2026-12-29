@@ -1,3 +1,6 @@
+v0.2.11
+- [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
+
 v0.2.10
 - [추가/UI] 바닐라 모드 옵션 아래에 별도 Organizer 진입 항목 등록.
 - [추가/UI] 바닐라 설정창을 대체하지 않는 확장형 Organizer 화면, 좌측 계층 카테고리, 반응형 다열 카드 목록 추가.
