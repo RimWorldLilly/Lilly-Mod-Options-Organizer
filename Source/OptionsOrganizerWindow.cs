@@ -21,7 +21,7 @@ namespace Lilly.ModOptionsOrganizer
         private const string UncategorizedView = "__UNCATEGORIZED__";
         private const string HiddenView = "__HIDDEN__";
         private const float SidebarWidth = 205f;
-        private const float ToolbarHeight = 36f;
+        private const float ToolbarHeight = 64f;
         private const float CardGap = 7f;
         private const float GroupHeaderHeight = 27f;
 
@@ -139,6 +139,25 @@ namespace Lilly.ModOptionsOrganizer
 
             if (Widgets.ButtonText(new Rect(x, inner.y + 1f, refreshWidth, 28f), "↻"))
                 RefreshInstalled();
+
+            Rect mergeSingleGroupsRect = new Rect(inner.x, inner.y + 30f,
+                Mathf.Min(520f, inner.width - 8f), 24f);
+            bool mergeSingleItemGroups = settings.MergeSingleItemGroups;
+            bool wasGuiEnabled = GUI.enabled;
+            GUI.enabled = wasGuiEnabled && settings.GroupMode != OrganizerGroupMode.None;
+            Widgets.CheckboxLabeled(mergeSingleGroupsRect,
+                "LillyModOptionsOrganizer_MergeSingleItemGroups".Translate(),
+                ref mergeSingleItemGroups);
+            GUI.enabled = wasGuiEnabled;
+            TooltipHandler.TipRegion(mergeSingleGroupsRect,
+                "LillyModOptionsOrganizer_MergeSingleItemGroupsTooltip".Translate());
+            if (settings.GroupMode != OrganizerGroupMode.None
+                && mergeSingleItemGroups != settings.MergeSingleItemGroups)
+            {
+                settings.MergeSingleItemGroups = mergeSingleItemGroups;
+                listScroll = Vector2.zero;
+                Save();
+            }
 
             Rect status = new Rect(inner.xMax - 150f, inner.y + 2f, 144f, 24f);
             Text.Anchor = TextAnchor.MiddleRight;
@@ -1210,7 +1229,8 @@ namespace Lilly.ModOptionsOrganizer
                 List<InstalledOption> untagged = filtered.Where(item => !tagged.Contains(item.PackageId)).ToList();
                 if (untagged.Count > 0)
                     groups.Add(new ModGroup("__NO_TAG__", "LillyModOptionsOrganizer_NoTag".Translate(), untagged));
-                return groups.OrderBy(group => group.Label, StringComparer.OrdinalIgnoreCase).ToList();
+                groups = groups.OrderBy(group => group.Label, StringComparer.OrdinalIgnoreCase).ToList();
+                return MergeSingleItemGroups(groups, filtered);
             }
 
             IEnumerable<IGrouping<string, InstalledOption>> grouped =
@@ -1220,7 +1240,37 @@ namespace Lilly.ModOptionsOrganizer
 
             foreach (IGrouping<string, InstalledOption> group in grouped)
                 groups.Add(new ModGroup(settings.GroupMode + ":" + group.Key, group.Key, group.ToList()));
-            return groups.OrderBy(group => group.Label, StringComparer.OrdinalIgnoreCase).ToList();
+            groups = groups.OrderBy(group => group.Label, StringComparer.OrdinalIgnoreCase).ToList();
+            return MergeSingleItemGroups(groups, filtered);
+        }
+
+        private List<ModGroup> MergeSingleItemGroups(
+            List<ModGroup> groups, List<InstalledOption> sortedFiltered)
+        {
+            if (!settings.MergeSingleItemGroups || settings.GroupMode == OrganizerGroupMode.None)
+                return groups;
+
+            List<ModGroup> singleItemGroups = groups
+                .Where(group => group.Items.Count == 1)
+                .ToList();
+            if (singleItemGroups.Count < 2)
+                return groups;
+
+            var singlePackageIds = new HashSet<string>(
+                singleItemGroups.Select(group => group.Items[0].PackageId),
+                StringComparer.OrdinalIgnoreCase);
+            List<InstalledOption> mergedItems = sortedFiltered
+                .Where(item => singlePackageIds.Contains(item.PackageId))
+                .ToList();
+            if (mergedItems.Count == 0)
+                return groups;
+
+            var result = groups.Where(group => group.Items.Count != 1).ToList();
+            result.Add(new ModGroup(
+                settings.GroupMode + ":__SINGLE_ITEM_GROUPS__",
+                "LillyModOptionsOrganizer_SingleItemGroupBucket".Translate(),
+                mergedItems));
+            return result;
         }
 
         private bool MatchesView(InstalledOption item)

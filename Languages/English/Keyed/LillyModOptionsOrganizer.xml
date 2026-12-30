@@ -31,6 +31,9 @@
   <LillyModOptionsOrganizer_GroupAuthor>Author</LillyModOptionsOrganizer_GroupAuthor>
   <LillyModOptionsOrganizer_GroupSource>Source</LillyModOptionsOrganizer_GroupSource>
   <LillyModOptionsOrganizer_GroupTag>Tag</LillyModOptionsOrganizer_GroupTag>
+  <LillyModOptionsOrganizer_MergeSingleItemGroups>Combine single-item groups</LillyModOptionsOrganizer_MergeSingleItemGroups>
+  <LillyModOptionsOrganizer_MergeSingleItemGroupsTooltip>Combine groups containing only one item into Other. A mod appearing in multiple single-item tag groups is shown only once in the combined group.</LillyModOptionsOrganizer_MergeSingleItemGroupsTooltip>
+  <LillyModOptionsOrganizer_SingleItemGroupBucket>Other (single-item groups)</LillyModOptionsOrganizer_SingleItemGroupBucket>
   <LillyModOptionsOrganizer_SortManual>Manual</LillyModOptionsOrganizer_SortManual>
   <LillyModOptionsOrganizer_SortName>Name</LillyModOptionsOrganizer_SortName>
   <LillyModOptionsOrganizer_SortAuthor>Author</LillyModOptionsOrganizer_SortAuthor>

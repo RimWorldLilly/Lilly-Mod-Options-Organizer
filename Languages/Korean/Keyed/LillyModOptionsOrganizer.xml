@@ -31,6 +31,9 @@
   <LillyModOptionsOrganizer_GroupAuthor>제작자</LillyModOptionsOrganizer_GroupAuthor>
   <LillyModOptionsOrganizer_GroupSource>출처</LillyModOptionsOrganizer_GroupSource>
   <LillyModOptionsOrganizer_GroupTag>태그</LillyModOptionsOrganizer_GroupTag>
+  <LillyModOptionsOrganizer_MergeSingleItemGroups>단독 항목 그룹 모아 보기</LillyModOptionsOrganizer_MergeSingleItemGroups>
+  <LillyModOptionsOrganizer_MergeSingleItemGroupsTooltip>항목이 하나뿐인 그룹들을 기타 그룹으로 합칩니다. 태그별 그룹에서 같은 모드가 여러 단독 그룹에 속하면 카드는 한 번만 표시합니다.</LillyModOptionsOrganizer_MergeSingleItemGroupsTooltip>
+  <LillyModOptionsOrganizer_SingleItemGroupBucket>기타 (단독 항목)</LillyModOptionsOrganizer_SingleItemGroupBucket>
   <LillyModOptionsOrganizer_SortManual>수동</LillyModOptionsOrganizer_SortManual>
   <LillyModOptionsOrganizer_SortName>이름순</LillyModOptionsOrganizer_SortName>
   <LillyModOptionsOrganizer_SortAuthor>제작자순</LillyModOptionsOrganizer_SortAuthor>

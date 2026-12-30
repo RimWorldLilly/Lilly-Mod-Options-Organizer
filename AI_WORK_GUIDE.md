@@ -29,6 +29,7 @@
 - Default drop adds membership; Shift-drop moves the mod to the target category.
 - Text-input dialogs must accept Return and KeypadEnter, while not submitting when a Korean IME composition is still active. One mod can retain multiple category memberships.
 - Group sections can collapse independently. Search, grouping, sort, and card density are separate controls.
+- The toolbar option "Merge single-item groups" combines groups containing exactly one unique PackageId into one localized Other group. In tag mode, de-duplicate a PackageId inside the merged group without changing tag assignments. The option is disabled when grouping is None.
 - Tag filtering is independent from grouping and supports FrameworkTagFilterMode.Any/All (OR/AND).
 
 ## Build

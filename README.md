@@ -13,6 +13,7 @@ RimWorld 1.7 mod that opens the Organizer from three places: immediately after M
 - Each mod card has a Steam Workshop ↗ button immediately left of its favorite star. It is enabled only when a valid Workshop item ID can be resolved from the installed Workshop folder or PublishedFileId.txt.
 - Favorite, recent-use, hidden entries, and custom display labels.
 - Grouping by author, source, or user tags; separate sorting and card density controls.
+- Optionally combine groups containing a single entry into one "Other" group to reduce isolated headers and vertical gaps. In tag grouping, a mod shared by multiple single-entry groups appears once in the combined group.
 - Tag filtering supports matching any selected tag (OR) or all selected tags (AND).
 - Search covers displayed name, original settings label, mod name, author, PackageId, source, and tag name.
 - Left-click opens the selected mod's existing settings UI; right-click opens Organizer actions.

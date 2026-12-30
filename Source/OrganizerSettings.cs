@@ -103,6 +103,7 @@ namespace Lilly.ModOptionsOrganizer
         public OrganizerGroupMode GroupMode = OrganizerGroupMode.Author;
         public OrganizerSortMode SortMode = OrganizerSortMode.Name;
         public OrganizerCardDensity CardDensity = OrganizerCardDensity.Normal;
+        public bool MergeSingleItemGroups = true;
         public List<string> CollapsedGroupKeys = new List<string>();
 
         [NonSerialized]
@@ -120,6 +121,7 @@ namespace Lilly.ModOptionsOrganizer
             Scribe_Values.Look(ref GroupMode, "groupMode", OrganizerGroupMode.Author);
             Scribe_Values.Look(ref SortMode, "sortMode", OrganizerSortMode.Name);
             Scribe_Values.Look(ref CardDensity, "cardDensity", OrganizerCardDensity.Normal);
+            Scribe_Values.Look(ref MergeSingleItemGroups, "mergeSingleItemGroups", true);
             Scribe_Collections.Look(ref CollapsedGroupKeys, "collapsedGroupKeys", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit) EnsureDefaults();
         }
