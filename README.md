@@ -8,7 +8,9 @@ RimWorld 1.7 mod that opens the Organizer from three places: immediately after M
 - Organizer window targets 2.5x the vanilla Mod Options dialog dimensions, limited by available screen size.
 - The title-screen entry is inserted directly after the vanilla Mods button; the in-game entry is inserted directly after Options. Both open the same Organizer window through Lilly Framework's shared menu registration APIs. Button label and tooltip translation keys are passed directly to the Framework, which resolves them when drawing the buttons.
 - Narrow nested-category sidebar and responsive multi-column cards; normal density targets four columns on a 2.5x window.
-- User categories with nested subcategories and many-to-many mod membership.
+- User categories with nested subcategories and many-to-many mod membership. The E button beside a category opens the shared Framework editor for its name and background color.
+- Drag the ≡ handle beside a category to reorder sibling categories under the same parent without changing the hierarchy.
+- Each mod card has a Steam Workshop ↗ button immediately left of its favorite star. It is enabled only when a valid Workshop item ID can be resolved from the installed Workshop folder or PublishedFileId.txt.
 - Favorite, recent-use, hidden entries, and custom display labels.
 - Grouping by author, source, or user tags; separate sorting and card density controls.
 - Tag filtering supports matching any selected tag (OR) or all selected tags (AND).
