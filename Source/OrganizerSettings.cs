@@ -303,7 +303,9 @@ namespace Lilly.ModOptionsOrganizer
                 return false;
 
             int insertIndex = targetIndex + (afterTarget ? 1 : 0);
-            siblings.Insert(Mathf.Clamp(insertIndex, 0, siblings.Count), source);
+            if (insertIndex < 0) insertIndex = 0;
+            if (insertIndex > siblings.Count) insertIndex = siblings.Count;
+            siblings.Insert(insertIndex, source);
 
             bool changed = false;
             for (int i = 0; i < siblings.Count; i++)
