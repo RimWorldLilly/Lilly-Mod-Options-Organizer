@@ -511,6 +511,18 @@ namespace Lilly.ModOptionsOrganizer
 
         private static string GetWorkshopUrl(InstalledOption item)
         {
+            if (item == null)
+                return string.Empty;
+            if (item.WorkshopUrlResolved)
+                return item.WorkshopUrl ?? string.Empty;
+
+            item.WorkshopUrl = ResolveWorkshopUrl(item);
+            item.WorkshopUrlResolved = true;
+            return item.WorkshopUrl;
+        }
+
+        private static string ResolveWorkshopUrl(InstalledOption item)
+        {
             ModMetaData metadata = item?.Metadata ?? item?.Handle?.Content?.ModMetaData;
             if (metadata == null)
                 return string.Empty;
@@ -1574,6 +1586,8 @@ namespace Lilly.ModOptionsOrganizer
             public ModMetaData Metadata;
             public Texture2D Icon;
             public bool IconResolved;
+            public string WorkshopUrl;
+            public bool WorkshopUrlResolved;
             public string PackageId;
             public string SettingsLabel;
             public string MetadataName;
