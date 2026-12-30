@@ -2,17 +2,13 @@
 <ModMetaData>
   <name>Lilly Mod Options Organizer</name>
   <author>Lilly</author>
+  <url>https://github.com/RimWorldLilly/Lilly-Mod-Options-Organizer</url>
   <packageId>Lilly.ModOptionsOrganizer</packageId>
-  <supportedVersions><li>1.7</li></supportedVersions>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
   <modIconPath>Lilly_64</modIconPath>
-  <modVersion>0.2.31</modVersion>
-  <description>
-Opens the Organizer directly after Mods on the title screen and after Options in the in-game menu, and also provides an entry in the game settings Mod Options list. It organizes settings without replacing individual mod settings windows.
-
-Users can create nested categories, assign one mod to multiple categories, favorite and hide entries, rename displayed labels, add tags, search settings, and group cards by author, source, or tag. Clicking a card opens that mod's existing settings UI.
-
-타이틀 화면의 Mods 다음과 게임 중 메뉴의 Options 다음에서 Organizer를 열 수 있으며, 게임 설정의 바닐라 모드 옵션 목록에도 진입 항목을 제공합니다. 개별 모드 설정창은 교체하지 않고 정리합니다. 사용자 카테고리, 여러 카테고리 소속, 즐겨찾기, 숨김, 표시 이름 변경, 태그, 검색 및 작성자·출처·태그별 그룹화를 지원합니다. 카드를 클릭하면 해당 모드의 기존 설정 UI를 엽니다.
-  </description>
+  <modVersion>0.2.32</modVersion>
   <modDependencies>
     <li>
       <packageId>Lilly.Framework</packageId>
@@ -23,4 +19,67 @@ Users can create nested categories, assign one mod to multiple categories, favor
   <loadAfter>
     <li>Lilly.Framework</li>
   </loadAfter>
+  <description>[한국어]
+Lilly Mod Options Organizer는 설치된 모드들의 설정창을 한곳에서 찾아보고 사용자가 직접 분류할 수 있도록 도와주는 RimWorld 1.7용 모드입니다. 바닐라 설정과 각 모드가 제공하는 원래 설정창은 그대로 유지하며, 별도의 확장형 Organizer 화면에서 설정 항목을 탐색하고 정리합니다.
+
+주요 기능:
+• 한 화면에서 모드 설정을 카드 형태로 표시합니다. 각 카드에는 모드 아이콘, 표시 이름 및 제작자가 표시됩니다.
+• 사용자 카테고리와 하위 카테고리를 만들고, 하나의 모드를 여러 카테고리에 동시에 지정할 수 있습니다.
+• 전체 모드, 즐겨찾기, 최근 사용, 미분류 및 숨김 항목을 별도 보기로 탐색합니다.
+• 모드별 즐겨찾기, 숨김, 사용자 표시 이름 및 수동 정렬 순서를 관리합니다.
+• 작성자, 출처 또는 태그별로 카드를 그룹화하고, 이름·작성자·최근 사용·수동 순서로 정렬합니다.
+• 태그를 지정하고 선택한 태그 중 하나 이상 일치(OR) 또는 모두 일치(AND)하도록 필터링할 수 있습니다.
+• 검색은 표시 이름, 원래 설정 이름, 모드 이름, 제작자, PackageId, 출처 및 태그 이름을 대상으로 합니다.
+• 카드 왼쪽 클릭은 해당 모드의 기존 설정창을 엽니다. 오른쪽 클릭은 즐겨찾기, 이름 변경, 카테고리 지정, 태그 및 숨김 등 관리 메뉴를 엽니다.
+• 여러 카드를 선택해 함께 관리하고, ≡ 표시가 있는 카드를 카테고리로 드래그해 소속을 추가할 수 있습니다. Shift를 누른 채 놓으면 기존 소속을 대상 카테고리로 이동합니다.
+
+사용 방법:
+1. 타이틀 화면에서 바닐라 'Mods' 버튼 바로 다음의 '모드 옵션 정리'를 선택합니다.
+2. 게임을 불러온 상태에서는 인게임 메뉴의 'Options' 바로 다음에 있는 '모드 옵션 정리'를 선택합니다.
+3. 바닐라 설정창에서도 옵션 > 모드 옵션으로 이동한 뒤, 기본 모드 옵션 항목 아래의 '모드 옵션 정리'를 선택할 수 있습니다. 세 진입 경로는 같은 Organizer 창을 엽니다.
+4. 왼쪽 영역에서 전체 모드, 즐겨찾기, 최근 사용, 미분류, 숨김 또는 사용자가 만든 카테고리를 선택합니다. 카테고리는 중첩할 수 있으며 모드는 여러 카테고리에 소속될 수 있습니다.
+5. 카드를 왼쪽 클릭하면 해당 모드의 원래 설정 UI가 열립니다. 오른쪽 클릭하면 Organizer 관리 메뉴가 열립니다. 상단의 검색, 그룹화, 정렬, 카드 밀도와 태그 필터로 목록을 좁힐 수 있습니다.
+
+설정 및 제한:
+• 필수 의존성은 Lilly Framework입니다.
+• Organizer의 카테고리, 즐겨찾기, 숨김, 표시 이름, 정렬 및 태그 연결은 Organizer 자체 설정에 저장됩니다.
+• 원본 모드의 설정창, 설정값, About 정보는 변경하지 않습니다. Organizer는 기존 모드 설정 UI를 열어 주는 별도 탐색·정리 도구입니다.
+• RimWorld 1.7 전용입니다.
+
+[English]
+Lilly Mod Options Organizer is a RimWorld 1.7 mod for finding and arranging the settings provided by installed mods. It keeps the vanilla settings screens and each mod's original settings window intact, while providing a separate expanded Organizer view for browsing and organizing settings entries.
+
+Main features:
+• Displays installed mod settings as cards with each mod's icon, display name and author.
+• Create custom categories and nested subcategories. A single mod can belong to multiple categories.
+• Browse dedicated views for all mods, favorites, recently used entries, uncategorized entries and hidden entries.
+• Manage favorites, hidden state, custom display names and manual ordering for each mod.
+• Group cards by author, source or tag, and sort by manual order, name, author or recent use.
+• Assign tags and filter by matching any selected tag (OR) or all selected tags (AND).
+• Search displayed names, original settings labels, mod names, authors, PackageIds, sources and tag names.
+• Left-click a card to open that mod's existing settings window. Right-click to open Organizer actions such as favorites, renaming, category membership, tags and visibility.
+• Select multiple cards to manage them together. Drag cards marked with ≡ onto a category to add membership; hold Shift while dropping to move the mod's membership to the target category.
+
+How to use:
+1. On the title screen, select 'Mod Options Organizer' immediately after the vanilla 'Mods' button.
+2. With a game loaded, select 'Mod Options Organizer' immediately after 'Options' in the in-game menu.
+3. The same entry is also available in the vanilla settings dialog: open Options > Mod Options and select 'Mod Options Organizer' below the vanilla Mod Options entry. All three entry points open the same Organizer window.
+4. Use the left sidebar to browse all mods, favorites, recent entries, uncategorized entries, hidden entries or your own categories. Categories can be nested, and mods can belong to more than one category.
+5. Left-click a card to open its original mod settings UI. Right-click for Organizer actions. Use the search, grouping, sorting, card density and tag filters in the toolbar to refine the list.
+
+Settings and limitations:
+• Lilly Framework is required.
+• Organizer categories, favorites, hidden state, custom display names, sorting and tag assignments are stored in Organizer's own settings.
+• The original mod settings windows, settings values and About metadata are not replaced or modified. Organizer is a separate browsing and organization layer that opens the existing settings UI.
+• RimWorld 1.7 only.
+
+[설명서]
+한국어: https://github.com/RimWorldLilly/Lilly-Mod-Options-Organizer/blob/main/README.ko.md
+English: https://github.com/RimWorldLilly/Lilly-Mod-Options-Organizer/blob/main/README.md
+
+[저작권 및 라이선스 / Copyright and license]
+저작권자 및 Copyright holder: Lilly. 이 저장소의 별도 제3자 고지가 없는 자체 저작물은 GNU General Public License v3.0 only (GPL-3.0-only)로 배포됩니다. 라이선스 전문 / Full license text: https://github.com/RimWorldLilly/Lilly-Mod-Options-Organizer/blob/main/LICENSE
+
+[Source code]
+https://github.com/RimWorldLilly/Lilly-Mod-Options-Organizer</description>
 </ModMetaData>
