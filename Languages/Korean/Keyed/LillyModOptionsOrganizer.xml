@@ -15,7 +15,7 @@
   <LillyModOptionsOrganizer_Density>카드</LillyModOptionsOrganizer_Density>
   <LillyModOptionsOrganizer_SelectedCount>선택: {0}개</LillyModOptionsOrganizer_SelectedCount>
   <LillyModOptionsOrganizer_Categories>카테고리</LillyModOptionsOrganizer_Categories>
-  <LillyModOptionsOrganizer_DragHelp>≡ 표시가 있는 모드 카드를 왼쪽 카테고리로 드래그하세요. Shift를 누르면 소속을 이동합니다.</LillyModOptionsOrganizer_DragHelp>
+  <LillyModOptionsOrganizer_DragHelp>카테고리의 ≡ 핸들을 드래그해 같은 부모 아래에서 순서를 바꾸세요. 모드 카드를 카테고리로 드래그해 소속을 지정하고 Shift를 누르면 소속을 이동합니다.</LillyModOptionsOrganizer_DragHelp>
   <LillyModOptionsOrganizer_DragGripTooltip>이 카드를 드래그해 카테고리에 놓으세요. 선택된 여러 카드는 함께 이동합니다.</LillyModOptionsOrganizer_DragGripTooltip>
   <LillyModOptionsOrganizer_DragPreview>드래그 중: {0}</LillyModOptionsOrganizer_DragPreview>
   <LillyModOptionsOrganizer_DropHere>여기에 놓기</LillyModOptionsOrganizer_DropHere>
