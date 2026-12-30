@@ -1,3 +1,6 @@
+v0.2.48
+- [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
+
 v0.2.46
 - [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
 
