@@ -482,6 +482,25 @@ namespace Lilly.ModOptionsOrganizer
             Rect star = new Rect(rect.xMax - 29f, rect.y + 4f, 24f, 20f);
             Rect workshop = new Rect(rect.xMax - 56f, rect.y + 4f, 24f, 20f);
             Rect editLabel = new Rect(rect.xMax - 83f, rect.y + 4f, 24f, 20f);
+            Rect folder = new Rect(rect.xMax - 110f, rect.y + 4f, 24f, 20f);
+
+            string folderPath = GetModFolderPath(item);
+            if (!folderPath.NullOrEmpty())
+            {
+                if (Widgets.ButtonText(folder, "F"))
+                    OpenModFolder(folderPath);
+            }
+            else
+            {
+                Color previous = GUI.color;
+                GUI.color = new Color(0.55f, 0.55f, 0.55f, 0.55f);
+                Widgets.Label(folder, "F");
+                GUI.color = previous;
+            }
+            TooltipHandler.TipRegion(folder, folderPath.NullOrEmpty()
+                ? "LillyModOptionsOrganizer_ModFolderUnavailable".Translate()
+                : "LillyModOptionsOrganizer_OpenModFolder".Translate());
+
             if (Widgets.ButtonText(editLabel, "E"))
                 RenameMod(item);
             TooltipHandler.TipRegion(editLabel,
@@ -516,7 +535,7 @@ namespace Lilly.ModOptionsOrganizer
                 Widgets.DrawTextureFitted(iconRect, modIcon, 1f);
 
             Rect name = new Rect(rect.x + 69f, rect.y + 5f,
-                Mathf.Max(35f, rect.width - 160f), 24f);
+                Mathf.Max(35f, rect.width - 187f), 24f);
             FrameworkLabelWidgets.DrawLabel(name,
                 Text.ClampTextWithEllipsis(name, DisplayName(item)), entry.LabelColorHex);
 
@@ -532,6 +551,69 @@ namespace Lilly.ModOptionsOrganizer
             TooltipHandler.TipRegion(rect, item.SettingsLabel + "\n" + item.PackageId + "\n" + item.Author);
 
             HandleCardInput(rect, item);
+        }
+
+        private static string GetModFolderPath(InstalledOption item)
+        {
+            if (item == null)
+                return string.Empty;
+            if (item.ModFolderPathResolved)
+                return item.ModFolderPath ?? string.Empty;
+
+            item.ModFolderPath = ResolveModFolderPath(item);
+            item.ModFolderPathResolved = true;
+            return item.ModFolderPath;
+        }
+
+        private static string ResolveModFolderPath(InstalledOption item)
+        {
+            string[] candidates =
+            {
+                item?.Handle?.Content?.RootDir,
+                ReadMetadataRoot(item?.Metadata ?? item?.Handle?.Content?.ModMetaData)
+            };
+
+            foreach (string candidate in candidates)
+            {
+                if (string.IsNullOrWhiteSpace(candidate))
+                    continue;
+
+                try
+                {
+                    string fullPath = Path.GetFullPath(candidate);
+                    if (Directory.Exists(fullPath))
+                        return fullPath;
+                }
+                catch (Exception exception)
+                {
+                    Log.Warning("[Lilly Mod Options Organizer] Could not resolve the mod folder for "
+                        + item?.PackageId + ": " + exception.Message);
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private static void OpenModFolder(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+            {
+                Messages.Message("LillyModOptionsOrganizer_ModFolderUnavailable".Translate(),
+                    MessageTypeDefOf.RejectInput, false);
+                return;
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            catch (Exception exception)
+            {
+                Log.Warning("[Lilly Mod Options Organizer] Could not open mod folder '"
+                    + path + "': " + exception);
+                Messages.Message("LillyModOptionsOrganizer_ModFolderOpenFailed".Translate(),
+                    MessageTypeDefOf.RejectInput, false);
+            }
         }
 
         private static string GetWorkshopUrl(InstalledOption item)
@@ -1665,6 +1747,8 @@ namespace Lilly.ModOptionsOrganizer
             public bool IconResolved;
             public string WorkshopUrl;
             public bool WorkshopUrlResolved;
+            public string ModFolderPath;
+            public bool ModFolderPathResolved;
             public string PackageId;
             public string SettingsLabel;
             public string MetadataName;

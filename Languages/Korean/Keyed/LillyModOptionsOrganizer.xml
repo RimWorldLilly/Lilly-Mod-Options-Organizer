@@ -68,6 +68,9 @@
   <LillyModOptionsOrganizer_EditModLabelTooltip>모드 카드 제목의 표시 이름과 배경색을 편집합니다.</LillyModOptionsOrganizer_EditModLabelTooltip>
   <LillyModOptionsOrganizer_DragCategoryTooltip>같은 상위 카테고리의 형제 항목 사이에서 드래그해 순서를 바꿉니다.</LillyModOptionsOrganizer_DragCategoryTooltip>
   <LillyModOptionsOrganizer_DragCategoryPreview>카테고리 순서 변경: {0}</LillyModOptionsOrganizer_DragCategoryPreview>
+  <LillyModOptionsOrganizer_OpenModFolder>모드 설치 폴더 열기</LillyModOptionsOrganizer_OpenModFolder>
+  <LillyModOptionsOrganizer_ModFolderUnavailable>이 모드의 설치 폴더를 찾을 수 없습니다.</LillyModOptionsOrganizer_ModFolderUnavailable>
+  <LillyModOptionsOrganizer_ModFolderOpenFailed>모드 설치 폴더를 열지 못했습니다.</LillyModOptionsOrganizer_ModFolderOpenFailed>
   <LillyModOptionsOrganizer_OpenWorkshop>Steam 창작마당 열기</LillyModOptionsOrganizer_OpenWorkshop>
   <LillyModOptionsOrganizer_WorkshopUnavailable>이 모드의 Steam 창작마당 ID를 확인할 수 없습니다.</LillyModOptionsOrganizer_WorkshopUnavailable>
   <LillyModOptionsOrganizer_WorkshopOpenFailed>Steam 창작마당 페이지를 열지 못했습니다.</LillyModOptionsOrganizer_WorkshopOpenFailed>

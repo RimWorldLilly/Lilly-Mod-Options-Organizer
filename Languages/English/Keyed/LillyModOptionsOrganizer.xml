@@ -68,6 +68,9 @@
   <LillyModOptionsOrganizer_EditModLabelTooltip>Edit the mod card title's display name and background color.</LillyModOptionsOrganizer_EditModLabelTooltip>
   <LillyModOptionsOrganizer_DragCategoryTooltip>Drag to reorder this category among siblings under the same parent.</LillyModOptionsOrganizer_DragCategoryTooltip>
   <LillyModOptionsOrganizer_DragCategoryPreview>Reordering category: {0}</LillyModOptionsOrganizer_DragCategoryPreview>
+  <LillyModOptionsOrganizer_OpenModFolder>Open mod folder</LillyModOptionsOrganizer_OpenModFolder>
+  <LillyModOptionsOrganizer_ModFolderUnavailable>Could not locate this mod's installation folder.</LillyModOptionsOrganizer_ModFolderUnavailable>
+  <LillyModOptionsOrganizer_ModFolderOpenFailed>Could not open the mod installation folder.</LillyModOptionsOrganizer_ModFolderOpenFailed>
   <LillyModOptionsOrganizer_OpenWorkshop>Open Steam Workshop page</LillyModOptionsOrganizer_OpenWorkshop>
   <LillyModOptionsOrganizer_WorkshopUnavailable>No Steam Workshop page ID is available for this mod.</LillyModOptionsOrganizer_WorkshopUnavailable>
   <LillyModOptionsOrganizer_WorkshopOpenFailed>Could not open the Steam Workshop page.</LillyModOptionsOrganizer_WorkshopOpenFailed>
