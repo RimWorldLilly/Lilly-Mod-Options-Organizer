@@ -22,7 +22,7 @@
 
 ## UI
 - Window targets 2.5x the vanilla Mod Options dialog dimensions, capped to available screen size.
-- Left category sidebar is narrow; the right list is a responsive multi-column card grid.
+- Left category sidebar uses a fixed 307.5 px width (1.5x the original 205 px); the right list occupies the remaining space as a responsive multi-column card grid.
 - Cards display the mod's RimWorld metadata icon from ModMetaData.Icon. Cache the resolved texture per visible mod entry and allow the vanilla generic icon as the fallback.
 - Cards support left-click to open existing settings, right-click management, Ctrl/Shift selection, and drag/drop to category membership.
 - Show a visible ≡ drag indicator on each card, identify dragged source entries beside the cursor, and highlight both source cards and valid drop targets.

@@ -20,7 +20,7 @@ namespace Lilly.ModOptionsOrganizer
         private const string RecentView = "__RECENT__";
         private const string UncategorizedView = "__UNCATEGORIZED__";
         private const string HiddenView = "__HIDDEN__";
-        private const float SidebarWidth = 205f;
+        private const float SidebarWidth = 307.5f;
         private const float ToolbarHeight = 64f;
         private const float CardGap = 7f;
         private const float GroupHeaderHeight = 27f;
