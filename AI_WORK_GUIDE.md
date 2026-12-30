@@ -14,7 +14,7 @@
 - Open the target mod's existing `Dialog_ModSettings` UI; reflection for the selected mod field must have a safe vanilla-selector fallback.
 - Use PackageId as the persistent mod identity. Never store by display name or SettingsCategory text.
 - Category membership is many-to-many. One mod may belong to several categories.
-- Organizer-owned category names and optional background colors are saved in `OrganizerCategory.LabelColorHex` within Organizer ModSettings. The category E action uses `FrameworkLabelEditorWindow`; the callback must retain sibling-name uniqueness validation and save the Organizer settings. Draw the label through `FrameworkLabelWidgets.DrawLabel`.
+- Organizer-owned category names and optional background colors are saved in `OrganizerCategory.LabelColorHex` within Organizer ModSettings. Both category creation (including subcategories) and the category E action use `FrameworkLabelEditorWindow` so the name and optional background color can be set together. Preserve sibling-name uniqueness validation and save the Organizer settings. Draw the label through `FrameworkLabelWidgets.DrawLabel`.
 - Category order drag uses the ≡ handle and only reorders siblings that share the same ParentId. It must not reparent categories or alter child memberships.
 - Each mod card has a Workshop ↗ action immediately left of its favorite star. Resolve only a valid Workshop item ID from the numeric Workshop install folder or local `About/PublishedFileId.txt` / root `PublishedFileId.txt`. Never treat a general mod author URL as a Workshop URL; disable the action when no ID exists.
 - Grouping is a view operation and must remain independent from category membership.

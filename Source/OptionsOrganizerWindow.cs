@@ -1055,15 +1055,30 @@ namespace Lilly.ModOptionsOrganizer
 
         private void OpenCategoryNameDialog(string parentId, OrganizerCategory rename)
         {
+            if (rename == null)
+            {
+                Find.WindowStack.Add(new FrameworkLabelEditorWindow(
+                    "LillyModOptionsOrganizer_AddCategoryTitle".Translate(),
+                    string.Empty,
+                    string.Empty,
+                    (name, colorHex) =>
+                    {
+                        if (!settings.TryCreateCategory(name, parentId, out OrganizerCategory created))
+                            return false;
+
+                        created.LabelColorHex = colorHex ?? string.Empty;
+                        Save();
+                        return true;
+                    }));
+                return;
+            }
+
             Find.WindowStack.Add(new OrganizerTextInputWindow(
-                (rename == null ? "LillyModOptionsOrganizer_AddCategoryTitle" : "LillyModOptionsOrganizer_RenameCategoryTitle").Translate(),
-                rename?.Name ?? string.Empty,
+                "LillyModOptionsOrganizer_RenameCategoryTitle".Translate(),
+                rename.Name,
                 name =>
                 {
-                    bool valid = rename == null
-                        ? settings.TryCreateCategory(name, parentId, out _)
-                        : settings.TryRenameCategory(rename.Id, name);
-                    if (!valid)
+                    if (!settings.TryRenameCategory(rename.Id, name))
                     {
                         Messages.Message("LillyModOptionsOrganizer_DuplicateCategory".Translate(),
                             MessageTypeDefOf.RejectInput, false);

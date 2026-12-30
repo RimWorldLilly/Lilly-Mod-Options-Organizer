@@ -33,7 +33,7 @@ Lilly Mod Options Organizer는 설치된 모드들의 설정창을 한곳에서 
 
 주요 기능:
 • 한 화면에서 모드 설정을 카드 형태로 표시합니다. 각 카드에는 모드 아이콘, 표시 이름 및 제작자가 표시됩니다.
-• 사용자 카테고리와 하위 카테고리를 만들고, 하나의 모드를 여러 카테고리에 동시에 지정할 수 있습니다.
+• 사용자 카테고리와 하위 카테고리를 만들 때 이름과 라벨 배경색을 지정할 수 있으며, 하나의 모드를 여러 카테고리에 동시에 지정할 수 있습니다.
 • 전체 모드, 즐겨찾기, 최근 사용, 미분류 및 숨김 항목을 별도 보기로 탐색합니다.
 • 모드별 즐겨찾기, 숨김, 사용자 표시 이름 및 수동 정렬 순서를 관리합니다.
 • 카테고리 이름 오른쪽의 E 버튼에서 이름과 라벨 배경색을 편집할 수 있습니다. 배경색이 있는 카테고리 이름은 자동 대비 글자색으로 표시됩니다.
@@ -64,7 +64,7 @@ Lilly Mod Options Organizer is a RimWorld 1.7 mod for finding and arranging the 
 
 Main features:
 • Displays installed mod settings as cards with each mod's icon, display name and author.
-• Create custom categories and nested subcategories. A single mod can belong to multiple categories.
+• Create custom categories and nested subcategories with optional label background colors. A single mod can belong to multiple categories.
 • Browse dedicated views for all mods, favorites, recently used entries, uncategorized entries and hidden entries.
 • Manage favorites, hidden state, custom display names and manual ordering for each mod.
 • Use the E button beside a category name to edit its name and label background color. Colored category labels automatically choose a contrasting foreground.
