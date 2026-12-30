@@ -10,7 +10,7 @@ RimWorld 1.7 mod that opens the Organizer from three places: immediately after M
 - Narrow nested-category sidebar and responsive multi-column cards; normal density targets four columns on a 2.5x window.
 - User categories with nested subcategories and many-to-many mod membership. The create-category and add-subcategory dialogs let users choose a name and optional background color. The E button beside a category reopens the shared Framework editor to change both.
 - Drag the ≡ handle beside a category to reorder sibling categories under the same parent without changing the hierarchy.
-- Each mod card has an F button for opening the mod's installation folder, immediately left of E. The E button opens the shared Framework label editor for the card's custom display name and optional background color. The selected color is rendered behind the title with automatically contrasting text. The Workshop ↗ action remains immediately left of the favorite star and is enabled only when a valid item ID is available.
+- Each mod card places the F (open folder), E (edit label), Workshop ↗ and favorite actions at the right edge of the author row. The title row keeps the wider space for long mod names. The E button opens the shared Framework label editor for the card's custom display name and optional background color. The selected color is rendered behind the title with automatically contrasting text. The Workshop action is enabled only when a valid item ID is available.
 - Favorite, recent-use, hidden entries, and custom display labels.
 - Grouping by author, source, or user tags; separate sorting and card density controls.
 - Optionally combine groups containing a single entry into one "Other" group to reduce isolated headers and vertical gaps. In tag grouping, a mod shared by multiple single-entry groups appears once in the combined group.
@@ -18,7 +18,7 @@ RimWorld 1.7 mod that opens the Organizer from three places: immediately after M
 - Search covers displayed name, original settings label, mod name, author, PackageId, source, and tag name.
 - Left-click opens the selected mod's existing settings UI; right-click opens Organizer actions.
 - Each mod card displays its RimWorld mod icon, loaded from About/ModIcon.png or modIconPath, next to the title and author. Mods without a custom icon use RimWorld's generic mod icon.
-- Each mod card displays a ≡ drag indicator. Dragging shows the source mod name and highlights the drop target; selected cards move together.
+- Cards can be dragged from anywhere on the card; no separate grip icon is displayed. Dragging shows the source mod name and highlights the drop target; selected cards move together.
 - Drag selected cards to a category to add membership, and Shift-drag to move membership.
 - Category and mod-name text dialogs accept Enter (or keypad Enter) to confirm; Enter used to finish Korean IME composition is not submitted prematurely.
 - Off-screen card rows are virtualized to reduce GUI work for large mod collections.

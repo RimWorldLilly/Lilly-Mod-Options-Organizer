@@ -38,13 +38,13 @@ Lilly Mod Options Organizer는 설치된 모드들의 설정창을 한곳에서 
 • 모드별 즐겨찾기, 숨김 및 수동 정렬 순서를 관리합니다.
 • 카테고리 E 버튼에서 이름과 배경색을 편집하며 글자색은 자동 대비로 표시됩니다.
 • 카테고리의 ≡ 핸들을 드래그해 같은 상위 카테고리 아래의 형제 순서를 바꿀 수 있습니다. 드래그 정렬은 계층 부모를 변경하지 않습니다.
-• 모드 카드의 F 버튼으로 설치 폴더를 열고 E 버튼으로 표시 이름과 배경색을 편집합니다. 창작마당 ↗ 버튼은 유효한 게시물 ID가 있을 때만 활성화됩니다.
+• 카드의 제작자 정보 행 오른쪽에 F(설치 폴더), E(표시 이름 및 배경색 편집), 창작마당 ↗, 즐겨찾기 버튼을 배치해 긴 모드 이름이 더 넓게 표시되도록 합니다.
 • 작성자, 출처 또는 태그별로 카드를 그룹화하고, 이름·작성자·최근 사용·수동 순서로 정렬합니다.
 • 상단 체크박스로 항목이 하나뿐인 그룹들을 기타 그룹으로 합쳐 개별 그룹 제목과 세로 여백을 줄일 수 있습니다.
 • 태그를 지정하고 선택한 태그 중 하나 이상 일치(OR) 또는 모두 일치(AND)하도록 필터링할 수 있습니다.
 • 검색은 표시 이름, 원래 설정 이름, 모드 이름, 제작자, PackageId, 출처 및 태그 이름을 대상으로 합니다.
 • 카드 왼쪽 클릭은 해당 모드의 기존 설정창을 엽니다. 오른쪽 클릭은 즐겨찾기, 이름 변경, 카테고리 지정, 태그 및 숨김 등 관리 메뉴를 엽니다.
-• 여러 카드를 선택해 함께 관리하고, ≡ 표시가 있는 카드를 카테고리로 드래그해 소속을 추가할 수 있습니다. Shift를 누른 채 놓으면 기존 소속을 대상 카테고리로 이동합니다.
+• 여러 카드를 선택해 함께 관리하고, 카드 본문을 카테고리로 드래그해 소속을 추가할 수 있습니다. 별도의 카드 핸들 아이콘은 표시하지 않으며, Shift를 누른 채 놓으면 기존 소속을 대상 카테고리로 이동합니다.
 
 사용 방법:
 1. 타이틀 화면에서 바닐라 'Mods' 버튼 바로 다음의 '모드 옵션 정리'를 선택합니다.
@@ -69,13 +69,13 @@ Main features:
 • Manage per-mod favorites, hidden state and manual ordering.
 • Category E buttons edit names and background colors with automatic text contrast.
 • Drag a category's ≡ handle to reorder it among siblings under the same parent. Reordering does not change its place in the category hierarchy.
-• A mod card's F button opens its installation folder; E edits its display name and background color. The Workshop ↗ button requires a valid item ID.
+• The F (installation folder), E (display name and background color), Workshop ↗, and favorite actions are aligned at the right side of each card's author row, preserving more width for long mod titles.
 • Group cards by author, source or tag, and sort by manual order, name, author or recent use.
 • Use the toolbar checkbox to combine groups containing a single entry into one Other group, reducing isolated headers and vertical gaps.
 • Assign tags and filter by matching any selected tag (OR) or all selected tags (AND).
 • Search displayed names, original settings labels, mod names, authors, PackageIds, sources and tag names.
 • Left-click a card to open that mod's existing settings window. Right-click to open Organizer actions such as favorites, renaming, category membership, tags and visibility.
-• Select multiple cards to manage them together. Drag cards marked with ≡ onto a category to add membership; hold Shift while dropping to move the mod's membership to the target category.
+• Select multiple cards to manage them together. Drag anywhere on a card onto a category to add membership; no separate card grip is displayed. Hold Shift while dropping to move the mod's membership to the target category.
 
 How to use:
 1. On the title screen, select 'Mod Options Organizer' immediately after the vanilla 'Mods' button.

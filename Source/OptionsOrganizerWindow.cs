@@ -472,17 +472,14 @@ namespace Lilly.ModOptionsOrganizer
                 DrawDropTargetHighlight(rect);
             }
 
-            Rect grip = new Rect(rect.x + 6f, rect.y + 5f, 20f, 20f);
-            Widgets.DrawMenuSection(grip);
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Widgets.Label(grip, "≡");
-            Text.Anchor = TextAnchor.UpperLeft;
-            TooltipHandler.TipRegion(grip, "LillyModOptionsOrganizer_DragGripTooltip".Translate());
-
-            Rect star = new Rect(rect.xMax - 29f, rect.y + 4f, 24f, 20f);
-            Rect workshop = new Rect(rect.xMax - 56f, rect.y + 4f, 24f, 20f);
-            Rect editLabel = new Rect(rect.xMax - 83f, rect.y + 4f, 24f, 20f);
-            Rect folder = new Rect(rect.xMax - 110f, rect.y + 4f, 24f, 20f);
+            const float actionWidth = 22f;
+            const float actionGap = 3f;
+            float actionY = rect.y + 29f;
+            float actionRight = rect.xMax - 7f;
+            Rect star = new Rect(actionRight - actionWidth, actionY, actionWidth, 18f);
+            Rect workshop = new Rect(star.x - actionGap - actionWidth, actionY, actionWidth, 18f);
+            Rect editLabel = new Rect(workshop.x - actionGap - actionWidth, actionY, actionWidth, 18f);
+            Rect folder = new Rect(editLabel.x - actionGap - actionWidth, actionY, actionWidth, 18f);
 
             string folderPath = GetModFolderPath(item);
             if (!folderPath.NullOrEmpty())
@@ -529,17 +526,18 @@ namespace Lilly.ModOptionsOrganizer
                 Save();
             }
 
-            Rect iconRect = new Rect(rect.x + 31f, rect.y + 5f, 34f, 34f);
+            Rect iconRect = new Rect(rect.x + 7f, rect.y + 5f, 34f, 34f);
             Texture2D modIcon = GetModIcon(item);
             if (modIcon != null)
                 Widgets.DrawTextureFitted(iconRect, modIcon, 1f);
 
-            Rect name = new Rect(rect.x + 69f, rect.y + 5f,
-                Mathf.Max(35f, rect.width - 187f), 24f);
+            Rect name = new Rect(rect.x + 45f, rect.y + 5f,
+                Mathf.Max(35f, rect.width - 52f), 24f);
             FrameworkLabelWidgets.DrawLabel(name,
                 Text.ClampTextWithEllipsis(name, DisplayName(item)), entry.LabelColorHex);
 
-            Rect author = new Rect(rect.x + 69f, rect.y + 29f, Mathf.Max(35f, rect.width - 77f), 17f);
+            Rect author = new Rect(rect.x + 45f, rect.y + 29f,
+                Mathf.Max(0f, folder.x - rect.x - 49f), 18f);
             Text.Font = GameFont.Tiny;
             string subtitle = item.Author.NullOrEmpty() ? item.MetadataName : item.Author;
             Widgets.Label(author, Text.ClampTextWithEllipsis(author, subtitle));
