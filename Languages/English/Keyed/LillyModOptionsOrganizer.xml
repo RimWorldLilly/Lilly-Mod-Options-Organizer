@@ -64,6 +64,8 @@
   <LillyModOptionsOrganizer_EmptyName>Enter a name.</LillyModOptionsOrganizer_EmptyName>
   <LillyModOptionsOrganizer_EditCategoryTitle>Edit category</LillyModOptionsOrganizer_EditCategoryTitle>
   <LillyModOptionsOrganizer_EditCategoryTooltip>Edit category name and label background color.</LillyModOptionsOrganizer_EditCategoryTooltip>
+  <LillyModOptionsOrganizer_EditModLabelTitle>Edit mod display name and background color</LillyModOptionsOrganizer_EditModLabelTitle>
+  <LillyModOptionsOrganizer_EditModLabelTooltip>Edit the mod card title's display name and background color.</LillyModOptionsOrganizer_EditModLabelTooltip>
   <LillyModOptionsOrganizer_DragCategoryTooltip>Drag to reorder this category among siblings under the same parent.</LillyModOptionsOrganizer_DragCategoryTooltip>
   <LillyModOptionsOrganizer_DragCategoryPreview>Reordering category: {0}</LillyModOptionsOrganizer_DragCategoryPreview>
   <LillyModOptionsOrganizer_OpenWorkshop>Open Steam Workshop page</LillyModOptionsOrganizer_OpenWorkshop>

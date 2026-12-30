@@ -55,6 +55,7 @@ namespace Lilly.ModOptionsOrganizer
     {
         public string PackageId;
         public string CustomDisplayName;
+        public string LabelColorHex;
         public List<string> CategoryIds = new List<string>();
         public bool Favorite;
         public bool Hidden;
@@ -72,6 +73,7 @@ namespace Lilly.ModOptionsOrganizer
         {
             Scribe_Values.Look(ref PackageId, "packageId", string.Empty);
             Scribe_Values.Look(ref CustomDisplayName, "customDisplayName", string.Empty);
+            Scribe_Values.Look(ref LabelColorHex, "labelColorHex", string.Empty);
             Scribe_Collections.Look(ref CategoryIds, "categoryIds", LookMode.Value);
             Scribe_Values.Look(ref Favorite, "favorite", false);
             Scribe_Values.Look(ref Hidden, "hidden", false);
@@ -84,6 +86,7 @@ namespace Lilly.ModOptionsOrganizer
         {
             PackageId ??= string.Empty;
             CustomDisplayName ??= string.Empty;
+            LabelColorHex ??= string.Empty;
             CategoryIds ??= new List<string>();
             LastOpenedUtc ??= string.Empty;
             var unique = new HashSet<string>(StringComparer.Ordinal);

@@ -64,6 +64,8 @@
   <LillyModOptionsOrganizer_EmptyName>이름을 입력하세요.</LillyModOptionsOrganizer_EmptyName>
   <LillyModOptionsOrganizer_EditCategoryTitle>카테고리 편집</LillyModOptionsOrganizer_EditCategoryTitle>
   <LillyModOptionsOrganizer_EditCategoryTooltip>카테고리 이름과 라벨 배경색을 편집합니다.</LillyModOptionsOrganizer_EditCategoryTooltip>
+  <LillyModOptionsOrganizer_EditModLabelTitle>모드 표시 이름 및 배경색 편집</LillyModOptionsOrganizer_EditModLabelTitle>
+  <LillyModOptionsOrganizer_EditModLabelTooltip>모드 카드 제목의 표시 이름과 배경색을 편집합니다.</LillyModOptionsOrganizer_EditModLabelTooltip>
   <LillyModOptionsOrganizer_DragCategoryTooltip>같은 상위 카테고리의 형제 항목 사이에서 드래그해 순서를 바꿉니다.</LillyModOptionsOrganizer_DragCategoryTooltip>
   <LillyModOptionsOrganizer_DragCategoryPreview>카테고리 순서 변경: {0}</LillyModOptionsOrganizer_DragCategoryPreview>
   <LillyModOptionsOrganizer_OpenWorkshop>Steam 창작마당 열기</LillyModOptionsOrganizer_OpenWorkshop>

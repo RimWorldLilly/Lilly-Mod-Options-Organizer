@@ -35,10 +35,10 @@ Lilly Mod Options Organizer는 설치된 모드들의 설정창을 한곳에서 
 • 한 화면에서 모드 설정을 카드 형태로 표시합니다. 각 카드에는 모드 아이콘, 표시 이름 및 제작자가 표시됩니다.
 • 사용자 카테고리와 하위 카테고리를 만들 때 이름과 라벨 배경색을 지정할 수 있으며, 하나의 모드를 여러 카테고리에 동시에 지정할 수 있습니다.
 • 전체 모드, 즐겨찾기, 최근 사용, 미분류 및 숨김 항목을 별도 보기로 탐색합니다.
-• 모드별 즐겨찾기, 숨김, 사용자 표시 이름 및 수동 정렬 순서를 관리합니다.
-• 카테고리 이름 오른쪽의 E 버튼에서 이름과 라벨 배경색을 편집할 수 있습니다. 배경색이 있는 카테고리 이름은 자동 대비 글자색으로 표시됩니다.
+• 모드별 즐겨찾기, 숨김 및 수동 정렬 순서를 관리합니다.
+• 카테고리 E 버튼에서 이름과 배경색을 편집하며 글자색은 자동 대비로 표시됩니다.
 • 카테고리의 ≡ 핸들을 드래그해 같은 상위 카테고리 아래의 형제 순서를 바꿀 수 있습니다. 드래그 정렬은 계층 부모를 변경하지 않습니다.
-• 모드 카드의 즐겨찾기 왼쪽에 있는 ↗ 버튼으로 해당 모드의 Steam 창작마당 페이지를 엽니다. 유효한 게시물 ID가 없는 모드에서는 버튼이 비활성화됩니다.
+• 모드 카드의 E 버튼에서 표시 이름과 배경색을 편집합니다. 창작마당 ↗ 버튼은 유효한 게시물 ID가 있을 때만 활성화됩니다.
 • 작성자, 출처 또는 태그별로 카드를 그룹화하고, 이름·작성자·최근 사용·수동 순서로 정렬합니다.
 • 상단 체크박스로 항목이 하나뿐인 그룹들을 기타 그룹으로 합쳐 개별 그룹 제목과 세로 여백을 줄일 수 있습니다.
 • 태그를 지정하고 선택한 태그 중 하나 이상 일치(OR) 또는 모두 일치(AND)하도록 필터링할 수 있습니다.
@@ -66,10 +66,10 @@ Main features:
 • Displays installed mod settings as cards with each mod's icon, display name and author.
 • Create custom categories and nested subcategories with optional label background colors. A single mod can belong to multiple categories.
 • Browse dedicated views for all mods, favorites, recently used entries, uncategorized entries and hidden entries.
-• Manage favorites, hidden state, custom display names and manual ordering for each mod.
-• Use the E button beside a category name to edit its name and label background color. Colored category labels automatically choose a contrasting foreground.
+• Manage per-mod favorites, hidden state and manual ordering.
+• Category E buttons edit names and background colors with automatic text contrast.
 • Drag a category's ≡ handle to reorder it among siblings under the same parent. Reordering does not change its place in the category hierarchy.
-• Use the ↗ button left of a mod card's favorite button to open its Steam Workshop page. The button is disabled when no valid Workshop item ID is available.
+• A mod card's E button edits its display name and background color. The Workshop ↗ button is enabled only when a valid item ID is available.
 • Group cards by author, source or tag, and sort by manual order, name, author or recent use.
 • Use the toolbar checkbox to combine groups containing a single entry into one Other group, reducing isolated headers and vertical gaps.
 • Assign tags and filter by matching any selected tag (OR) or all selected tags (AND).

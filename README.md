@@ -10,7 +10,7 @@ RimWorld 1.7 mod that opens the Organizer from three places: immediately after M
 - Narrow nested-category sidebar and responsive multi-column cards; normal density targets four columns on a 2.5x window.
 - User categories with nested subcategories and many-to-many mod membership. The create-category and add-subcategory dialogs let users choose a name and optional background color. The E button beside a category reopens the shared Framework editor to change both.
 - Drag the ≡ handle beside a category to reorder sibling categories under the same parent without changing the hierarchy.
-- Each mod card has a Steam Workshop ↗ button immediately left of its favorite star. It is enabled only when a valid Workshop item ID can be resolved from the installed Workshop folder or PublishedFileId.txt.
+- Each mod card has an E button immediately left of its Steam Workshop ↗ button. It opens the shared Framework label editor for the card's custom display name and optional background color. The selected color is rendered behind the title with automatically contrasting text. The Workshop action remains immediately left of the favorite star and is enabled only when a valid item ID is available.
 - Favorite, recent-use, hidden entries, and custom display labels.
 - Grouping by author, source, or user tags; separate sorting and card density controls.
 - Optionally combine groups containing a single entry into one "Other" group to reduce isolated headers and vertical gaps. In tag grouping, a mod shared by multiple single-entry groups appears once in the combined group.

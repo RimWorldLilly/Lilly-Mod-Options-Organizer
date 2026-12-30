@@ -481,6 +481,12 @@ namespace Lilly.ModOptionsOrganizer
 
             Rect star = new Rect(rect.xMax - 29f, rect.y + 4f, 24f, 20f);
             Rect workshop = new Rect(rect.xMax - 56f, rect.y + 4f, 24f, 20f);
+            Rect editLabel = new Rect(rect.xMax - 83f, rect.y + 4f, 24f, 20f);
+            if (Widgets.ButtonText(editLabel, "E"))
+                RenameMod(item);
+            TooltipHandler.TipRegion(editLabel,
+                "LillyModOptionsOrganizer_EditModLabelTooltip".Translate());
+
             string workshopUrl = GetWorkshopUrl(item);
             if (!workshopUrl.NullOrEmpty())
             {
@@ -510,9 +516,9 @@ namespace Lilly.ModOptionsOrganizer
                 Widgets.DrawTextureFitted(iconRect, modIcon, 1f);
 
             Rect name = new Rect(rect.x + 69f, rect.y + 5f,
-                Mathf.Max(35f, rect.width - 133f), 24f);
-            Widgets.Label(name, Text.ClampTextWithEllipsis(name,
-                settings.GetDisplayName(item.PackageId, item.SettingsLabel)));
+                Mathf.Max(35f, rect.width - 160f), 24f);
+            FrameworkLabelWidgets.DrawLabel(name,
+                Text.ClampTextWithEllipsis(name, DisplayName(item)), entry.LabelColorHex);
 
             Rect author = new Rect(rect.x + 69f, rect.y + 29f, Mathf.Max(35f, rect.width - 77f), 17f);
             Text.Font = GameFont.Tiny;
@@ -973,15 +979,23 @@ namespace Lilly.ModOptionsOrganizer
 
         private void RenameMod(InstalledOption item)
         {
+            if (item == null)
+                return;
+
             OrganizerModEntry entry = settings.GetOrCreateEntry(item.PackageId);
-            Find.WindowStack.Add(new OrganizerTextInputWindow(
-                "LillyModOptionsOrganizer_RenameTitle".Translate(),
-                entry.CustomDisplayName.NullOrEmpty() ? item.SettingsLabel : entry.CustomDisplayName,
-                name =>
+            Find.WindowStack.Add(new FrameworkLabelEditorWindow(
+                "LillyModOptionsOrganizer_EditModLabelTitle".Translate().ToString(),
+                DisplayName(item),
+                entry.LabelColorHex,
+                (name, colorHex) =>
                 {
-                    entry.CustomDisplayName = string.Equals(name, item.SettingsLabel, StringComparison.Ordinal)
-                        ? string.Empty : name;
+                    entry.CustomDisplayName = string.Equals(
+                        name, item.SettingsLabel, StringComparison.Ordinal)
+                        ? string.Empty
+                        : name;
+                    entry.LabelColorHex = colorHex ?? string.Empty;
                     Save();
+                    return true;
                 }));
         }
 
