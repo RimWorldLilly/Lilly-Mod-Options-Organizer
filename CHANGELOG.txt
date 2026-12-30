@@ -1,3 +1,6 @@
+v0.2.33
+- [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
+
 v0.2.32
 - [문서/About] RimWorldModBase 작성 규칙에 맞춰 Organizer의 한국어·영어 기능 및 사용 안내를 전면 보강.
 - [문서] 타이틀 화면, 인게임 메뉴, 바닐라 Mod Options의 세 진입 경로와 카테고리·태그·검색·카드 조작 방법을 명시.

@@ -8,7 +8,7 @@
     <li>1.7</li>
   </supportedVersions>
   <modIconPath>Lilly_64</modIconPath>
-  <modVersion>0.2.32</modVersion>
+  <modVersion>0.2.33</modVersion>
   <modDependencies>
     <li>
       <packageId>Lilly.Framework</packageId>
