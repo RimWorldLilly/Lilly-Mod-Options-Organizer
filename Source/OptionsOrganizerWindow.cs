@@ -187,7 +187,7 @@ namespace Lilly.ModOptionsOrganizer
             Rect listRect = new Rect(inner.x, listY, inner.width,
                 Mathf.Max(70f, inner.height - 51f - addHeight - 5f));
             Rect viewRect = new Rect(0f, 0f, Mathf.Max(0f, listRect.width - 16f),
-                Mathf.Max(listRect.height, (5 + settings.Categories.Count) * 25f + 24f));
+                Mathf.Max(listRect.height, (5 + settings.Categories.Count) * 29f + 24f));
 
             Widgets.BeginScrollView(listRect, ref categoryScroll, viewRect);
             float y = 4f;
@@ -220,9 +220,9 @@ namespace Lilly.ModOptionsOrganizer
 
         private void DrawSpecialRow(Rect viewRect, ref float y, string id, string label, int count)
         {
-            Rect row = new Rect(3f, y, viewRect.width - 6f, 23f);
+            Rect row = new Rect(3f, y, viewRect.width - 6f, 27f);
             DrawRowHighlight(row, selectedView == id);
-            Widgets.Label(new Rect(row.x + 5f, row.y + 2f, row.width - 10f, 19f),
+            Widgets.Label(new Rect(row.x + 5f, row.y + 2f, row.width - 10f, 23f),
                 Text.ClampTextWithEllipsis(row, label + " (" + count + ")"));
             if (Widgets.ButtonInvisible(row))
             {
@@ -230,7 +230,7 @@ namespace Lilly.ModOptionsOrganizer
                 listScroll = Vector2.zero;
                 selected.Clear();
             }
-            y += 25f;
+            y += 29f;
         }
 
         private void DrawCategoryTree(Rect viewRect, ref float y, string parentId,
@@ -248,7 +248,7 @@ namespace Lilly.ModOptionsOrganizer
                 if (category == null || !visited.Add(category.Id))
                     continue;
 
-                Rect row = new Rect(3f, y, viewRect.width - 6f, 23f);
+                Rect row = new Rect(3f, y, viewRect.width - 6f, 27f);
                 DrawRowHighlight(row, selectedView == category.Id);
                 bool isDropTarget = dragging && Mouse.IsOver(row);
                 if (isDropTarget)
@@ -291,7 +291,7 @@ namespace Lilly.ModOptionsOrganizer
                     x += 18f;
                 }
 
-                Rect dragGrip = new Rect(x, row.y + 2f, 18f, 19f);
+                Rect dragGrip = new Rect(x, row.y + 2f, 18f, 23f);
                 Widgets.DrawMenuSection(dragGrip);
                 Text.Anchor = TextAnchor.MiddleCenter;
                 Widgets.Label(dragGrip, "≡");
@@ -309,7 +309,7 @@ namespace Lilly.ModOptionsOrganizer
                 }
                 x = dragGrip.xMax + 3f;
 
-                Rect editRect = new Rect(row.xMax - 25f, row.y + 1f, 22f, 21f);
+                Rect editRect = new Rect(row.xMax - 25f, row.y + 1f, 22f, 25f);
                 if (Widgets.ButtonText(editRect, "E"))
                     OpenCategoryEditor(category);
                 TooltipHandler.TipRegion(editRect, "LillyModOptionsOrganizer_EditCategoryTooltip".Translate());
@@ -317,13 +317,13 @@ namespace Lilly.ModOptionsOrganizer
                 string label = category.Name + " (" + CountInCategory(category.Id) + ")";
                 float trailingWidth = 30f + (isDropTarget ? 55f : 0f);
                 Rect labelRect = new Rect(x, row.y + 2f,
-                    Mathf.Max(0f, row.xMax - x - trailingWidth), 19f);
+                    Mathf.Max(0f, row.xMax - x - trailingWidth), 23f);
                 FrameworkLabelWidgets.DrawLabel(labelRect,
                     Text.ClampTextWithEllipsis(labelRect, label), category.LabelColorHex);
 
                 if (isDropTarget)
                 {
-                    Rect dropLabel = new Rect(row.xMax - 54f, row.y + 2f, 50f, 19f);
+                    Rect dropLabel = new Rect(row.xMax - 54f, row.y + 2f, 50f, 23f);
                     Text.Font = GameFont.Tiny;
                     Widgets.Label(dropLabel, "LillyModOptionsOrganizer_DropHere".Translate());
                     Text.Font = GameFont.Small;
@@ -340,7 +340,7 @@ namespace Lilly.ModOptionsOrganizer
                     SelectCategoryView(category.Id);
                 }
 
-                y += 25f;
+                y += 29f;
                 if (!category.Collapsed)
                     DrawCategoryTree(viewRect, ref y, category.Id, depth + 1, visited);
             }
