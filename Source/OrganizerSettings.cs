@@ -18,6 +18,7 @@ namespace Lilly.ModOptionsOrganizer
         public string ParentId;
         public int Order;
         public bool Collapsed;
+        public string LabelColorHex;
 
         public OrganizerCategory()
         {
@@ -39,11 +40,13 @@ namespace Lilly.ModOptionsOrganizer
             Scribe_Values.Look(ref ParentId, "parentId", string.Empty);
             Scribe_Values.Look(ref Order, "order", 0);
             Scribe_Values.Look(ref Collapsed, "collapsed", false);
+            Scribe_Values.Look(ref LabelColorHex, "labelColorHex", string.Empty);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 if (string.IsNullOrWhiteSpace(Id)) Id = Guid.NewGuid().ToString("N");
                 if (string.IsNullOrWhiteSpace(Name)) Name = "Category";
                 ParentId ??= string.Empty;
+                LabelColorHex ??= string.Empty;
             }
         }
     }
@@ -267,6 +270,49 @@ namespace Lilly.ModOptionsOrganizer
                 return false;
             category.Name = trimmed;
             return true;
+        }
+
+        public bool MoveCategory(string id, string targetId, bool afterTarget)
+        {
+            if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(targetId)
+                || string.Equals(id, targetId, StringComparison.Ordinal))
+                return false;
+
+            OrganizerCategory source = Categories.FirstOrDefault(item => item.Id == id);
+            OrganizerCategory target = Categories.FirstOrDefault(item => item.Id == targetId);
+            if (source == null || target == null
+                || !string.Equals(source.ParentId ?? string.Empty,
+                    target.ParentId ?? string.Empty, StringComparison.Ordinal))
+                return false;
+
+            string parentId = source.ParentId ?? string.Empty;
+            List<OrganizerCategory> siblings = Categories
+                .Where(item => string.Equals(item.ParentId ?? string.Empty, parentId,
+                    StringComparison.Ordinal))
+                .OrderBy(item => item.Order)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            int oldIndex = siblings.FindIndex(item => item.Id == id);
+            if (oldIndex < 0)
+                return false;
+
+            siblings.RemoveAt(oldIndex);
+            int targetIndex = siblings.FindIndex(item => item.Id == targetId);
+            if (targetIndex < 0)
+                return false;
+
+            int insertIndex = targetIndex + (afterTarget ? 1 : 0);
+            siblings.Insert(Mathf.Clamp(insertIndex, 0, siblings.Count), source);
+
+            bool changed = false;
+            for (int i = 0; i < siblings.Count; i++)
+            {
+                if (siblings[i].Order != i)
+                    changed = true;
+                siblings[i].Order = i;
+            }
+            return changed;
         }
 
         public void RemoveCategory(string id)

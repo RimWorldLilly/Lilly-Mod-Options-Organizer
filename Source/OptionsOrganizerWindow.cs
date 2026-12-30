@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
+using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 using Lilly.Framework.Tags;
 using Lilly.Framework.UI;
@@ -44,6 +46,12 @@ namespace Lilly.ModOptionsOrganizer
         private string pendingClick;
         private string dropCategoryId;
         private string dropPackageId;
+        private bool categoryDragCandidate;
+        private bool categoryDragging;
+        private Vector2 categoryDragStart;
+        private string dragCategoryId;
+        private string dropCategoryOrderTargetId;
+        private bool dropCategoryOrderAfter;
 
         public override Vector2 InitialSize
         {
@@ -89,6 +97,7 @@ namespace Lilly.ModOptionsOrganizer
 
             dropCategoryId = null;
             dropPackageId = null;
+            dropCategoryOrderTargetId = null;
             DrawSidebar(left);
             DrawCards(right);
             FinishDrag(Event.current);
@@ -229,6 +238,21 @@ namespace Lilly.ModOptionsOrganizer
                     DrawDropTargetHighlight(row);
                 }
 
+                bool isCategoryOrderTarget = categoryDragging
+                    && !string.Equals(dragCategoryId, category.Id, StringComparison.Ordinal)
+                    && settings.Categories.Any(item => item.Id == dragCategoryId
+                        && string.Equals(item.ParentId ?? string.Empty, category.ParentId ?? string.Empty))
+                    && Mouse.IsOver(row);
+                if (isCategoryOrderTarget)
+                {
+                    dropCategoryOrderTargetId = category.Id;
+                    dropCategoryOrderAfter = Event.current.mousePosition.y >= row.center.y;
+                    Rect marker = new Rect(row.x + 22f,
+                        dropCategoryOrderAfter ? row.yMax - 2f : row.y,
+                        Mathf.Max(0f, row.width - 48f), 2f);
+                    Widgets.DrawBoxSolid(marker, new Color(0.35f, 0.82f, 1f, 1f));
+                }
+
                 float indent = Mathf.Min(depth * 11f, row.width * 0.3f);
                 float x = row.x + 4f + indent;
                 bool hasChildren = settings.Categories.Any(item => item.ParentId == category.Id);
@@ -248,11 +272,36 @@ namespace Lilly.ModOptionsOrganizer
                     x += 18f;
                 }
 
+                Rect dragGrip = new Rect(x, row.y + 2f, 18f, 19f);
+                Widgets.DrawMenuSection(dragGrip);
+                Text.Anchor = TextAnchor.MiddleCenter;
+                Widgets.Label(dragGrip, "≡");
+                Text.Anchor = TextAnchor.UpperLeft;
+                TooltipHandler.TipRegion(dragGrip, "LillyModOptionsOrganizer_DragCategoryTooltip".Translate());
+
+                Event e = Event.current;
+                if (e.type == EventType.MouseDown && e.button == 0 && dragGrip.Contains(e.mousePosition))
+                {
+                    categoryDragCandidate = true;
+                    categoryDragging = false;
+                    categoryDragStart = e.mousePosition;
+                    dragCategoryId = category.Id;
+                    e.Use();
+                }
+                x = dragGrip.xMax + 3f;
+
+                Rect editRect = new Rect(row.xMax - 25f, row.y + 1f, 22f, 21f);
+                if (Widgets.ButtonText(editRect, "E"))
+                    OpenCategoryEditor(category);
+                TooltipHandler.TipRegion(editRect, "LillyModOptionsOrganizer_EditCategoryTooltip".Translate());
+
                 string label = category.Name + " (" + CountInCategory(category.Id) + ")";
-                float trailingWidth = isDropTarget ? 55f : 4f;
+                float trailingWidth = 30f + (isDropTarget ? 55f : 0f);
                 Rect labelRect = new Rect(x, row.y + 2f,
                     Mathf.Max(0f, row.xMax - x - trailingWidth), 19f);
-                Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
+                FrameworkLabelWidgets.DrawLabel(labelRect,
+                    Text.ClampTextWithEllipsis(labelRect, label), category.LabelColorHex);
+
                 if (isDropTarget)
                 {
                     Rect dropLabel = new Rect(row.xMax - 54f, row.y + 2f, 50f, 19f);
@@ -262,23 +311,27 @@ namespace Lilly.ModOptionsOrganizer
                 }
                 TooltipHandler.TipRegion(row, category.Name);
 
-                Event e = Event.current;
                 if (e.type == EventType.MouseDown && e.button == 1 && row.Contains(e.mousePosition))
                 {
                     OpenCategoryContextMenu(category);
                     e.Use();
                 }
-                else if (!dragging && Widgets.ButtonInvisible(labelRect))
+                else if (!dragging && !categoryDragging && Widgets.ButtonInvisible(labelRect))
                 {
-                    selectedView = category.Id;
-                    listScroll = Vector2.zero;
-                    selected.Clear();
+                    SelectCategoryView(category.Id);
                 }
 
                 y += 25f;
                 if (!category.Collapsed)
                     DrawCategoryTree(viewRect, ref y, category.Id, depth + 1, visited);
             }
+        }
+
+        private void SelectCategoryView(string categoryId)
+        {
+            selectedView = categoryId;
+            listScroll = Vector2.zero;
+            selected.Clear();
         }
 
         private static void DrawRowHighlight(Rect rect, bool selected)
@@ -408,6 +461,24 @@ namespace Lilly.ModOptionsOrganizer
             TooltipHandler.TipRegion(grip, "LillyModOptionsOrganizer_DragGripTooltip".Translate());
 
             Rect star = new Rect(rect.xMax - 29f, rect.y + 4f, 24f, 20f);
+            Rect workshop = new Rect(rect.xMax - 56f, rect.y + 4f, 24f, 20f);
+            string workshopUrl = GetWorkshopUrl(item);
+            if (!workshopUrl.NullOrEmpty())
+            {
+                if (Widgets.ButtonText(workshop, "↗"))
+                    OpenWorkshopPage(workshopUrl);
+            }
+            else
+            {
+                Color previous = GUI.color;
+                GUI.color = new Color(0.55f, 0.55f, 0.55f, 0.55f);
+                Widgets.Label(workshop, "↗");
+                GUI.color = previous;
+            }
+            TooltipHandler.TipRegion(workshop, workshopUrl.NullOrEmpty()
+                ? "LillyModOptionsOrganizer_WorkshopUnavailable".Translate()
+                : "LillyModOptionsOrganizer_OpenWorkshop".Translate());
+
             if (Widgets.ButtonText(star, entry.Favorite ? "★" : "☆"))
             {
                 entry.Favorite = !entry.Favorite;
@@ -420,7 +491,7 @@ namespace Lilly.ModOptionsOrganizer
                 Widgets.DrawTextureFitted(iconRect, modIcon, 1f);
 
             Rect name = new Rect(rect.x + 69f, rect.y + 5f,
-                Mathf.Max(35f, rect.width - 106f), 24f);
+                Mathf.Max(35f, rect.width - 133f), 24f);
             Widgets.Label(name, Text.ClampTextWithEllipsis(name,
                 settings.GetDisplayName(item.PackageId, item.SettingsLabel)));
 
@@ -436,6 +507,96 @@ namespace Lilly.ModOptionsOrganizer
             TooltipHandler.TipRegion(rect, item.SettingsLabel + "\n" + item.PackageId + "\n" + item.Author);
 
             HandleCardInput(rect, item);
+        }
+
+        private static string GetWorkshopUrl(InstalledOption item)
+        {
+            ModMetaData metadata = item?.Metadata ?? item?.Handle?.Content?.ModMetaData;
+            if (metadata == null)
+                return string.Empty;
+
+            ulong workshopId;
+            if (TryParseWorkshopId(metadata.FolderName, out workshopId))
+                return BuildWorkshopUrl(workshopId);
+
+            string root = ReadMetadataRoot(metadata);
+            if (metadata.OnSteamWorkshop && !root.NullOrEmpty())
+            {
+                try
+                {
+                    DirectoryInfo directory = new DirectoryInfo(root);
+                    while (directory != null)
+                    {
+                        if (TryParseWorkshopId(directory.Name, out workshopId))
+                            return BuildWorkshopUrl(workshopId);
+                        directory = directory.Parent;
+                    }
+                }
+                catch (Exception)
+                {
+                    // An inaccessible install path only disables this card action.
+                }
+            }
+
+            if (!root.NullOrEmpty())
+            {
+                string[] publishedIdFiles =
+                {
+                    Path.Combine(root, "About", "PublishedFileId.txt"),
+                    Path.Combine(root, "PublishedFileId.txt")
+                };
+                foreach (string path in publishedIdFiles)
+                {
+                    try
+                    {
+                        if (!File.Exists(path))
+                            continue;
+                        foreach (string line in File.ReadAllLines(path))
+                            if (TryParseWorkshopId(line, out workshopId))
+                                return BuildWorkshopUrl(workshopId);
+                    }
+                    catch (Exception exception)
+                    {
+                        Log.Warning("[Lilly Mod Options Organizer] Could not read Workshop ID for "
+                            + item.PackageId + ": " + exception.Message);
+                    }
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private static bool TryParseWorkshopId(string value, out ulong workshopId)
+        {
+            workshopId = 0UL;
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+            string candidate = value.Trim();
+            return candidate.Length >= 6
+                && ulong.TryParse(candidate, NumberStyles.None, CultureInfo.InvariantCulture, out workshopId)
+                && workshopId > 0UL;
+        }
+
+        private static string BuildWorkshopUrl(ulong workshopId)
+        {
+            return "https://steamcommunity.com/sharedfiles/filedetails/?id="
+                + workshopId.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static void OpenWorkshopPage(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return;
+            try
+            {
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch (Exception exception)
+            {
+                Log.Warning("[Lilly Mod Options Organizer] Could not open Steam Workshop page: " + exception);
+                Messages.Message("LillyModOptionsOrganizer_WorkshopOpenFailed".Translate(),
+                    MessageTypeDefOf.RejectInput, false);
+            }
         }
 
         private static Texture2D GetModIcon(InstalledOption item)
@@ -482,6 +643,26 @@ namespace Lilly.ModOptionsOrganizer
 
         private void DrawDragPreview(Rect bounds)
         {
+            if (categoryDragging)
+            {
+                OrganizerCategory movingCategory = settings.Categories.FirstOrDefault(
+                    item => item.Id == dragCategoryId);
+                if (movingCategory == null)
+                    return;
+
+                string categorySummary = "LillyModOptionsOrganizer_DragCategoryPreview".Translate(
+                    movingCategory.Name);
+                if (!string.IsNullOrEmpty(dropCategoryOrderTargetId))
+                {
+                    OrganizerCategory targetCategory = settings.Categories.FirstOrDefault(
+                        item => item.Id == dropCategoryOrderTargetId);
+                    if (targetCategory != null)
+                        categorySummary += (dropCategoryOrderAfter ? " ↓ " : " ↑ ") + targetCategory.Name;
+                }
+                DrawDragPreviewLabel(bounds, categorySummary);
+                return;
+            }
+
             if (!dragging || dragPackageIds == null || dragPackageIds.Count == 0)
                 return;
 
@@ -510,6 +691,21 @@ namespace Lilly.ModOptionsOrganizer
             }
 
             string label = "LillyModOptionsOrganizer_DragPreview".Translate(summary);
+            float width = Mathf.Min(370f, Mathf.Max(180f, bounds.width - 12f));
+            const float height = 34f;
+            Vector2 mouse = Event.current.mousePosition;
+            float x = Mathf.Clamp(mouse.x + 16f, bounds.xMin + 4f, bounds.xMax - width - 4f);
+            float y = Mathf.Clamp(mouse.y + 18f, bounds.yMin + 4f, bounds.yMax - height - 4f);
+            Rect preview = new Rect(x, y, width, height);
+            Widgets.DrawMenuSection(preview);
+            Rect labelRect = preview.ContractedBy(6f);
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
+            DrawDragPreviewLabel(bounds, label);
+        }
+
+        private static void DrawDragPreviewLabel(Rect bounds, string label)
+        {
             float width = Mathf.Min(370f, Mathf.Max(180f, bounds.width - 12f));
             const float height = 34f;
             Vector2 mouse = Event.current.mousePosition;
@@ -569,7 +765,23 @@ namespace Lilly.ModOptionsOrganizer
 
         private void UpdateDrag(Event e)
         {
-            if (!dragCandidate || e == null || e.type != EventType.MouseDrag)
+            if (e == null)
+                return;
+
+            if (categoryDragCandidate)
+            {
+                if (e.type == EventType.MouseDrag)
+                {
+                    if (!categoryDragging
+                        && (e.mousePosition - categoryDragStart).sqrMagnitude > 64f)
+                        categoryDragging = true;
+                    if (categoryDragging)
+                        e.Use();
+                }
+                return;
+            }
+
+            if (!dragCandidate || e.type != EventType.MouseDrag)
                 return;
             if (!dragging && (e.mousePosition - dragStart).sqrMagnitude > 64f)
                 dragging = true;
@@ -578,7 +790,32 @@ namespace Lilly.ModOptionsOrganizer
 
         private void FinishDrag(Event e)
         {
-            if (!dragCandidate || e == null || e.type != EventType.MouseUp || e.button != 0)
+            if (e == null || e.type != EventType.MouseUp || e.button != 0)
+                return;
+
+            if (categoryDragCandidate)
+            {
+                if (categoryDragging)
+                {
+                    if (!string.IsNullOrEmpty(dropCategoryOrderTargetId)
+                        && settings.MoveCategory(dragCategoryId, dropCategoryOrderTargetId,
+                            dropCategoryOrderAfter))
+                        Save();
+                }
+                else if (!string.IsNullOrEmpty(dragCategoryId))
+                {
+                    SelectCategoryView(dragCategoryId);
+                }
+
+                categoryDragCandidate = false;
+                categoryDragging = false;
+                dragCategoryId = null;
+                dropCategoryOrderTargetId = null;
+                e.Use();
+                return;
+            }
+
+            if (!dragCandidate)
                 return;
 
             if (dragging)
@@ -766,6 +1003,32 @@ namespace Lilly.ModOptionsOrganizer
                         })))
             };
             Find.WindowStack.Add(new FloatMenu(options));
+        }
+
+        private void OpenCategoryEditor(OrganizerCategory category)
+        {
+            if (category == null)
+                return;
+
+            string categoryId = category.Id;
+            Find.WindowStack.Add(new FrameworkLabelEditorWindow(
+                "LillyModOptionsOrganizer_EditCategoryTitle".Translate(),
+                category.Name,
+                category.LabelColorHex,
+                (name, colorHex) =>
+                {
+                    if (!settings.TryRenameCategory(categoryId, name))
+                        return false;
+
+                    OrganizerCategory updated = settings.Categories.FirstOrDefault(
+                        item => item.Id == categoryId);
+                    if (updated == null)
+                        return false;
+
+                    updated.LabelColorHex = colorHex ?? string.Empty;
+                    Save();
+                    return true;
+                }));
         }
 
         private void OpenCategoryNameDialog(string parentId, OrganizerCategory rename)
