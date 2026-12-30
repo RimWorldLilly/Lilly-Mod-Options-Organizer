@@ -952,8 +952,6 @@ namespace Lilly.ModOptionsOrganizer
                     Find.WindowStack.Add(new FrameworkTagSelectionWindow(
                         settings.Tags, settings.TagAssignments, targets, Save,
                         "LillyModOptionsOrganizer_ManageTags".Translate()))),
-                new FloatMenuOption("LillyModOptionsOrganizer_ManageTagDefinitions".Translate(), () =>
-                    Find.WindowStack.Add(new FrameworkTagManagerWindow(settings.Tags, settings.TagAssignments, Save))),
                 new FloatMenuOption("LillyModOptionsOrganizer_ToggleHidden".Translate(), () =>
                 {
                     bool next = !settings.GetOrCreateEntry(item.PackageId).Hidden;

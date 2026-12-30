@@ -14,7 +14,7 @@ RimWorld 1.7 mod that opens the Organizer from three places: immediately after M
 - Favorite, recent-use, hidden entries, and custom display labels.
 - Grouping by author, source, or user tags; separate sorting and card density controls.
 - Optionally combine groups containing a single entry into one "Other" group to reduce isolated headers and vertical gaps. In tag grouping, a mod shared by multiple single-entry groups appears once in the combined group.
-- Tag filtering supports matching any selected tag (OR) or all selected tags (AND).
+- The tag assignment window includes inline creation below the list. Its name field is focused when opened, and Enter performs the same action as Add. A case-insensitive duplicate name assigns the existing tag to all selected mods; otherwise a new tag is appended at the bottom and assigned. The E button beside each tag opens the shared Framework editor for name and background-color changes. Assignment, creation, and edits are saved immediately, without a separate tag manager or Apply/Cancel buttons. Tag filtering supports matching any selected tag (OR) or all selected tags (AND).
 - Search covers displayed name, original settings label, mod name, author, PackageId, source, and tag name.
 - Left-click opens the selected mod's existing settings UI; right-click opens Organizer actions.
 - Each mod card displays its RimWorld mod icon, loaded from About/ModIcon.png or modIconPath, next to the title and author. Mods without a custom icon use RimWorld's generic mod icon.

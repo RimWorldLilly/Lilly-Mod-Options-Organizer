@@ -18,7 +18,7 @@
 - Category order drag uses the ≡ handle and only reorders siblings that share the same ParentId. It must not reparent categories or alter child memberships.
 - Each mod card has a Workshop ↗ action immediately left of its favorite star. Resolve only a valid Workshop item ID from the numeric Workshop install folder or local `About/PublishedFileId.txt` / root `PublishedFileId.txt`. Never treat a general mod author URL as a Workshop URL; disable the action when no ID exists.
 - Grouping is a view operation and must remain independent from category membership.
-- Framework owns tag definitions/assignment models and tag manager/selector UI. Organizer owns its ModSettings lifecycle and which PackageIds are assigned.
+- Framework owns tag definitions, assignment models, and the integrated FrameworkTagSelectionWindow UI. Organizer opens only this selector; do not add a separate tag-manager menu entry. The selector creates a new tag at the end and assigns it immediately, or assigns an existing case-insensitive name match. The create-name field is focused on open and Enter matches the Add button. Each tag's E button uses FrameworkLabelEditorWindow to edit its name and color. Organizer passes Save as the immediate-change callback and owns its ModSettings lifecycle and PackageId assignments.
 
 ## UI
 - Window targets 2.5x the vanilla Mod Options dialog dimensions, capped to available screen size.
