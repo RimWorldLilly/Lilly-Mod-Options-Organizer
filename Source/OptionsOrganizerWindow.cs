@@ -516,7 +516,8 @@ namespace Lilly.ModOptionsOrganizer
                 return string.Empty;
 
             ulong workshopId;
-            if (TryParseWorkshopId(metadata.FolderName, out workshopId))
+            if (metadata.OnSteamWorkshop
+                && TryParseWorkshopId(metadata.FolderName, out workshopId))
                 return BuildWorkshopUrl(workshopId);
 
             string root = ReadMetadataRoot(metadata);
@@ -691,16 +692,6 @@ namespace Lilly.ModOptionsOrganizer
             }
 
             string label = "LillyModOptionsOrganizer_DragPreview".Translate(summary);
-            float width = Mathf.Min(370f, Mathf.Max(180f, bounds.width - 12f));
-            const float height = 34f;
-            Vector2 mouse = Event.current.mousePosition;
-            float x = Mathf.Clamp(mouse.x + 16f, bounds.xMin + 4f, bounds.xMax - width - 4f);
-            float y = Mathf.Clamp(mouse.y + 18f, bounds.yMin + 4f, bounds.yMax - height - 4f);
-            Rect preview = new Rect(x, y, width, height);
-            Widgets.DrawMenuSection(preview);
-            Rect labelRect = preview.ContractedBy(6f);
-            Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(labelRect, Text.ClampTextWithEllipsis(labelRect, label));
             DrawDragPreviewLabel(bounds, label);
         }
 
