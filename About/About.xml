@@ -38,7 +38,7 @@ Lilly Mod Options Organizer는 설치된 모드들의 설정창을 한곳에서 
 • 모드별 즐겨찾기, 숨김 및 수동 정렬 순서를 관리합니다.
 • 카테고리 E 버튼에서 이름과 배경색을 편집하며 글자색은 자동 대비로 표시됩니다.
 • 카테고리의 ≡ 핸들을 드래그해 같은 상위 카테고리 아래의 형제 순서를 바꿀 수 있습니다. 드래그 정렬은 계층 부모를 변경하지 않습니다.
-• 카드의 제작자 정보 행 오른쪽에 F(설치 폴더), E(표시 이름 및 배경색 편집), 창작마당 ↗, 즐겨찾기 버튼을 배치해 긴 모드 이름이 더 넓게 표시되도록 합니다.
+• 카드의 제작자 정보 행 오른쪽에 E(표시 이름 및 배경색 편집), F(설치 폴더), 창작마당 ↗, 즐겨찾기 버튼을 배치해 긴 모드 이름이 더 넓게 표시되도록 합니다.
 • 작성자, 출처 또는 태그별로 카드를 그룹화하고, 이름·작성자·최근 사용·수동 순서로 정렬합니다.
 • 상단 체크박스로 항목이 하나뿐인 그룹들을 기타 그룹으로 합쳐 개별 그룹 제목과 세로 여백을 줄일 수 있습니다.
 • 태그를 지정하고 선택한 태그 중 하나 이상 일치(OR) 또는 모두 일치(AND)하도록 필터링할 수 있습니다.
@@ -69,7 +69,7 @@ Main features:
 • Manage per-mod favorites, hidden state and manual ordering.
 • Category E buttons edit names and background colors with automatic text contrast.
 • Drag a category's ≡ handle to reorder it among siblings under the same parent. Reordering does not change its place in the category hierarchy.
-• The F (installation folder), E (display name and background color), Workshop ↗, and favorite actions are aligned at the right side of each card's author row, preserving more width for long mod titles.
+• The E (display name and background color), F (installation folder), Workshop ↗, and favorite actions are aligned at the right side of each card's author row, preserving more width for long mod titles.
 • Group cards by author, source or tag, and sort by manual order, name, author or recent use.
 • Use the toolbar checkbox to combine groups containing a single entry into one Other group, reducing isolated headers and vertical gaps.
 • Assign tags and filter by matching any selected tag (OR) or all selected tags (AND).

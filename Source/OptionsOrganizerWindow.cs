@@ -478,8 +478,8 @@ namespace Lilly.ModOptionsOrganizer
             float actionRight = rect.xMax - 7f;
             Rect star = new Rect(actionRight - actionWidth, actionY, actionWidth, 18f);
             Rect workshop = new Rect(star.x - actionGap - actionWidth, actionY, actionWidth, 18f);
-            Rect editLabel = new Rect(workshop.x - actionGap - actionWidth, actionY, actionWidth, 18f);
-            Rect folder = new Rect(editLabel.x - actionGap - actionWidth, actionY, actionWidth, 18f);
+            Rect folder = new Rect(workshop.x - actionGap - actionWidth, actionY, actionWidth, 18f);
+            Rect editLabel = new Rect(folder.x - actionGap - actionWidth, actionY, actionWidth, 18f);
 
             string folderPath = GetModFolderPath(item);
             if (!folderPath.NullOrEmpty())
@@ -537,7 +537,7 @@ namespace Lilly.ModOptionsOrganizer
                 Text.ClampTextWithEllipsis(name, DisplayName(item)), entry.LabelColorHex);
 
             Rect author = new Rect(rect.x + 45f, rect.y + 29f,
-                Mathf.Max(0f, folder.x - rect.x - 49f), 18f);
+                Mathf.Max(0f, editLabel.x - rect.x - 49f), 18f);
             Text.Font = GameFont.Tiny;
             string subtitle = item.Author.NullOrEmpty() ? item.MetadataName : item.Author;
             Widgets.Label(author, Text.ClampTextWithEllipsis(author, subtitle));
