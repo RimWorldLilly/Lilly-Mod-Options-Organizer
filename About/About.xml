@@ -8,7 +8,7 @@
     <li>1.7</li>
   </supportedVersions>
   <modIconPath>Lilly_64</modIconPath>
-  <modVersion>0.2.64</modVersion>
+  <modVersion>0.3.65</modVersion>
   <modDependencies>
     <li>
       <packageId>Lilly.Framework</packageId>
@@ -41,7 +41,7 @@ Lilly Mod Options Organizer는 설치된 모드들의 설정창을 한곳에서 
 • 카드의 제작자 정보 행 오른쪽에 E(표시 이름 및 배경색 편집), F(설치 폴더), 창작마당 ↗, 즐겨찾기 버튼을 배치해 긴 모드 이름이 더 넓게 표시되도록 합니다.
 • 작성자, 출처 또는 태그별로 카드를 그룹화하고, 이름·작성자·최근 사용·수동 순서로 정렬합니다.
 • 상단 체크박스로 항목이 하나뿐인 그룹들을 기타 그룹으로 합쳐 개별 그룹 제목과 세로 여백을 줄일 수 있습니다.
-• 태그를 지정하고 선택한 태그 중 하나 이상 일치(OR) 또는 모두 일치(AND)하도록 필터링할 수 있습니다.
+• 카드 하단 태그 행 오른쪽의 + 버튼 또는 우클릭 메뉴로 태그 지정창을 바로 열고, 선택 태그 중 하나 이상(OR) 또는 모두(AND) 일치하도록 필터링할 수 있습니다.
 • 검색은 표시 이름, 원래 설정 이름, 모드 이름, 제작자, PackageId, 출처 및 태그 이름을 대상으로 합니다.
 • 카드 왼쪽 클릭은 해당 모드의 기존 설정창을 엽니다. 오른쪽 클릭은 즐겨찾기, 이름 변경, 카테고리 지정, 태그 및 숨김 등 관리 메뉴를 엽니다.
 • 여러 카드를 선택해 함께 관리하고, 카드 본문을 카테고리로 드래그해 소속을 추가할 수 있습니다. 별도의 카드 핸들 아이콘은 표시하지 않으며, Shift를 누른 채 놓으면 기존 소속을 대상 카테고리로 이동합니다.
@@ -72,7 +72,7 @@ Main features:
 • The E (display name and background color), F (installation folder), Workshop ↗, and favorite actions are aligned at the right side of each card's author row, preserving more width for long mod titles.
 • Group cards by author, source or tag, and sort by manual order, name, author or recent use.
 • Use the toolbar checkbox to combine groups containing a single entry into one Other group, reducing isolated headers and vertical gaps.
-• Assign tags and filter by matching any selected tag (OR) or all selected tags (AND).
+• Open tag assignment from the + button at the right end of each card's tag row or the context menu; filter by any selected tag (OR) or all selected tags (AND).
 • Search displayed names, original settings labels, mod names, authors, PackageIds, sources and tag names.
 • Left-click a card to open that mod's existing settings window. Right-click to open Organizer actions such as favorites, renaming, category membership, tags and visibility.
 • Select multiple cards to manage them together. Drag anywhere on a card onto a category to add membership; no separate card grip is displayed. Hold Shift while dropping to move the mod's membership to the target category.

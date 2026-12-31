@@ -542,11 +542,16 @@ namespace Lilly.ModOptionsOrganizer
             string subtitle = item.Author.NullOrEmpty() ? item.MetadataName : item.Author;
             Widgets.Label(author, Text.ClampTextWithEllipsis(author, subtitle));
 
-            Rect tags = new Rect(rect.x + 7f, rect.yMax - 23f, rect.width - 14f, 19f);
+            Rect tagAdd = new Rect(rect.xMax - 27f, rect.yMax - 23f, 20f, 19f);
+            Rect tags = new Rect(rect.x + 7f, rect.yMax - 23f,
+                Mathf.Max(0f, tagAdd.x - rect.x - 10f), 19f);
             FrameworkTagWidgets.DrawChips(tags, settings.Tags,
                 settings.TagAssignments.GetTagIds(item.PackageId), maxVisible: 4);
+            if (Widgets.ButtonText(tagAdd, "+"))
+                OpenTagSelectionForCard(item);
             Text.Font = GameFont.Small;
             TooltipHandler.TipRegion(rect, item.SettingsLabel + "\n" + item.PackageId + "\n" + item.Author);
+            TooltipHandler.TipRegion(tagAdd, "LillyModOptionsOrganizer_ManageTags".Translate());
 
             HandleCardInput(rect, item);
         }
@@ -1018,6 +1023,20 @@ namespace Lilly.ModOptionsOrganizer
             Find.WindowStack.Add(dialog);
         }
 
+        private void OpenTagSelectionForCard(InstalledOption item)
+        {
+            List<string> targets = selected.Contains(item.PackageId) && selected.Count > 0
+                ? selected.ToList() : new List<string> { item.PackageId };
+            OpenTagSelection(targets);
+        }
+
+        private void OpenTagSelection(List<string> targets)
+        {
+            Find.WindowStack.Add(new FrameworkTagSelectionWindow(
+                settings.Tags, settings.TagAssignments, targets, Save,
+                "LillyModOptionsOrganizer_ManageTags".Translate()));
+        }
+
         private void OpenModContextMenu(InstalledOption item)
         {
             List<string> targets = selected.Contains(item.PackageId) && selected.Count > 0
@@ -1035,9 +1054,7 @@ namespace Lilly.ModOptionsOrganizer
                 new FloatMenuOption("LillyModOptionsOrganizer_AddToCategory".Translate(), () => CategoryAssignmentMenu(targets, false)),
                 new FloatMenuOption("LillyModOptionsOrganizer_MoveToCategory".Translate(), () => CategoryAssignmentMenu(targets, true)),
                 new FloatMenuOption("LillyModOptionsOrganizer_ManageTags".Translate(), () =>
-                    Find.WindowStack.Add(new FrameworkTagSelectionWindow(
-                        settings.Tags, settings.TagAssignments, targets, Save,
-                        "LillyModOptionsOrganizer_ManageTags".Translate()))),
+                    OpenTagSelection(targets)),
                 new FloatMenuOption("LillyModOptionsOrganizer_ToggleHidden".Translate(), () =>
                 {
                     bool next = !settings.GetOrCreateEntry(item.PackageId).Hidden;
