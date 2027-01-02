@@ -93,6 +93,7 @@ namespace Lilly.ModOptionsOrganizer
                 if (string.IsNullOrWhiteSpace(label))
                     label = metadata?.Name ?? handle.Content.Name ?? packageId;
 
+                // Legacy Organizer favorites seed the Framework default; an explicit Framework choice remains authoritative.
                 FavoriteShortcutRegistry.Register(
                     id: shortcutId,
                     label: label,
