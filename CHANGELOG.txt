@@ -1,3 +1,6 @@
+v0.3.84
+- [문서] About 설명을 한국어·영어로 재정리하고 UTF-8 8,000바이트 제한에 맞춤.
+
 v0.3.83
 - [빌드] Release 컴파일 결과로 생성된 Lilly.ModOptionsOrganizer.dll 갱신
 
