@@ -34,6 +34,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          # git merge-base --is-ancestor returns 1 when the ancestor relation is false.
+          # Keep this native exit code available for explicit handling below.
+          $PSNativeCommandUseErrorActionPreference = $false
           $sourceCommit = (git log -1 --format=%H HEAD -- ':(glob)**/*.cs')
           if ($LASTEXITCODE -ne 0) { throw "Could not find the latest C# source commit." }
           $sourceCommit = if ($sourceCommit) { $sourceCommit.Trim() } else { "" }
@@ -50,6 +53,8 @@ jobs:
             if ([string]::IsNullOrWhiteSpace($dllCommit)) { Write-Host "No committed build history for $dllPath"; $shouldBuild = $true; break }
             git merge-base --is-ancestor $sourceCommit $dllCommit
             $ancestorExitCode = $LASTEXITCODE
+          # A handled "not an ancestor" result must not fail the PowerShell step.
+          $global:LASTEXITCODE = 0
             if ($ancestorExitCode -eq 1) { Write-Host "C# sources are newer than $dllPath"; $shouldBuild = $true; break }
             if ($ancestorExitCode -ne 0) { throw "Could not compare source and DLL history for $dllPath (exit $ancestorExitCode)." }
           }
