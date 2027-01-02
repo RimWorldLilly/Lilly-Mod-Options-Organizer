@@ -2,6 +2,7 @@
 <LanguageData>
   <LillyModOptionsOrganizer_Open>Mod Options Organizer</LillyModOptionsOrganizer_Open>
   <LillyModOptionsOrganizer_OpenTooltip>Browse and organize the settings provided by installed mods.</LillyModOptionsOrganizer_OpenTooltip>
+  <LillyModOptionsOrganizer_FavoriteShortcutTooltip>Open this mod's original settings window from the in-game menu favorites panel.</LillyModOptionsOrganizer_FavoriteShortcutTooltip>
   <LillyModOptionsOrganizer_SearchLabel>Search:</LillyModOptionsOrganizer_SearchLabel>
   <LillyModOptionsOrganizer_GroupBy>Group</LillyModOptionsOrganizer_GroupBy>
   <LillyModOptionsOrganizer_SortBy>Sort</LillyModOptionsOrganizer_SortBy>
