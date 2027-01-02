@@ -520,9 +520,10 @@ namespace Lilly.ModOptionsOrganizer
                 ? "LillyModOptionsOrganizer_WorkshopUnavailable".Translate()
                 : "LillyModOptionsOrganizer_OpenWorkshop".Translate());
 
-            if (Widgets.ButtonText(star, entry.Favorite ? "★" : "☆"))
+            bool isFavorite = owner.IsFavorite(item.PackageId);
+            if (Widgets.ButtonText(star, isFavorite ? "★" : "☆"))
             {
-                entry.Favorite = !entry.Favorite;
+                owner.SetFavorite(item.PackageId, !isFavorite);
                 Save();
             }
 
@@ -983,6 +984,7 @@ namespace Lilly.ModOptionsOrganizer
 
             settings.SortMode = OrganizerSortMode.Manual;
             Save();
+            owner.RefreshFavoriteShortcuts();
         }
 
         private void SelectRange(string packageId)
@@ -1010,17 +1012,7 @@ namespace Lilly.ModOptionsOrganizer
         private void OpenModSettings(InstalledOption item)
         {
             if (item?.Handle == null) return;
-            settings.MarkOpened(item.PackageId);
-            Save();
-
-            Dialog_ModSettings dialog = CreateSelectedModSettingsDialog(item.Handle);
-            if (dialog == null)
-            {
-                Messages.Message("LillyModOptionsOrganizer_OpenSettingsFailed".Translate(),
-                    MessageTypeDefOf.RejectInput, false);
-                return;
-            }
-            Find.WindowStack.Add(dialog);
+            owner.OpenModSettings(item.Handle, item.PackageId);
         }
 
         private void OpenTagSelectionForCard(InstalledOption item)
@@ -1046,8 +1038,8 @@ namespace Lilly.ModOptionsOrganizer
                 new FloatMenuOption("LillyModOptionsOrganizer_OpenSettings".Translate(), () => OpenModSettings(item)),
                 new FloatMenuOption("LillyModOptionsOrganizer_ToggleFavorite".Translate(), () =>
                 {
-                    bool next = !settings.GetOrCreateEntry(item.PackageId).Favorite;
-                    foreach (string id in targets) settings.GetOrCreateEntry(id).Favorite = next;
+                    bool next = !owner.IsFavorite(item.PackageId);
+                    foreach (string id in targets) owner.SetFavorite(id, next);
                     Save();
                 }),
                 new FloatMenuOption("LillyModOptionsOrganizer_Rename".Translate(), () => RenameMod(item)),
@@ -1092,6 +1084,7 @@ namespace Lilly.ModOptionsOrganizer
                         : name;
                     entry.LabelColorHex = colorHex ?? string.Empty;
                     Save();
+                    owner.RefreshFavoriteShortcuts();
                     return true;
                 }));
         }
@@ -1403,7 +1396,7 @@ namespace Lilly.ModOptionsOrganizer
             if (selectedView == HiddenView) return entry != null && entry.Hidden;
             if (entry != null && entry.Hidden) return false;
             if (selectedView == AllView) return true;
-            if (selectedView == FavoritesView) return entry != null && entry.Favorite;
+            if (selectedView == FavoritesView) return owner.IsFavorite(item.PackageId);
             if (selectedView == RecentView) return entry != null && !entry.LastOpenedUtc.NullOrEmpty();
             if (selectedView == UncategorizedView) return entry == null || entry.CategoryIds.Count == 0;
             return entry != null && entry.CategoryIds.Contains(selectedView, StringComparer.Ordinal);
@@ -1468,7 +1461,7 @@ namespace Lilly.ModOptionsOrganizer
         private int CountSpecial(string id)
         {
             if (id == FavoritesView)
-                return installed.Count(item => settings.FindEntry(item.PackageId)?.Favorite == true
+                return installed.Count(item => owner.IsFavorite(item.PackageId)
                     && settings.FindEntry(item.PackageId)?.Hidden != true);
             if (id == RecentView)
                 return installed.Count(item =>
@@ -1529,10 +1522,11 @@ namespace Lilly.ModOptionsOrganizer
                 });
                 settings.GetOrCreateEntry(packageId);
             }
+            owner.RefreshFavoriteShortcuts();
             Save();
         }
 
-        private static Dialog_ModSettings CreateSelectedModSettingsDialog(Mod mod)
+        internal static Dialog_ModSettings CreateSelectedModSettingsDialog(Mod mod)
         {
             if (mod == null)
                 return null;
@@ -1566,7 +1560,7 @@ namespace Lilly.ModOptionsOrganizer
             }
         }
 
-        private static ModMetaData FindMetadataForHandle(Mod handle)
+        internal static ModMetaData FindMetadataForHandle(Mod handle)
         {
             if (handle?.Content == null)
                 return null;
@@ -1677,7 +1671,7 @@ namespace Lilly.ModOptionsOrganizer
             return string.Empty;
         }
 
-        private static string GetFallbackPackageId(string modRoot)
+        internal static string GetFallbackPackageId(string modRoot)
         {
             if (string.IsNullOrWhiteSpace(modRoot))
                 return string.Empty;
