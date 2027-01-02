@@ -2,6 +2,7 @@
 <LanguageData>
   <LillyModOptionsOrganizer_Open>모드 옵션 정리</LillyModOptionsOrganizer_Open>
   <LillyModOptionsOrganizer_OpenTooltip>설치된 모드의 설정 항목을 찾아 분류하고 관리합니다.</LillyModOptionsOrganizer_OpenTooltip>
+  <LillyModOptionsOrganizer_FavoriteShortcutTooltip>게임 중 메뉴 왼쪽의 즐겨찾기 패널에서 이 모드의 원래 설정 창을 엽니다.</LillyModOptionsOrganizer_FavoriteShortcutTooltip>
   <LillyModOptionsOrganizer_SearchLabel>검색 :</LillyModOptionsOrganizer_SearchLabel>
   <LillyModOptionsOrganizer_GroupBy>그룹화</LillyModOptionsOrganizer_GroupBy>
   <LillyModOptionsOrganizer_SortBy>정렬</LillyModOptionsOrganizer_SortBy>
