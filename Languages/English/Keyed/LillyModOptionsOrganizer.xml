@@ -75,4 +75,6 @@
   <LillyModOptionsOrganizer_OpenWorkshop>Open Steam Workshop page</LillyModOptionsOrganizer_OpenWorkshop>
   <LillyModOptionsOrganizer_WorkshopUnavailable>No Steam Workshop page ID is available for this mod.</LillyModOptionsOrganizer_WorkshopUnavailable>
   <LillyModOptionsOrganizer_WorkshopOpenFailed>Could not open the Steam Workshop page.</LillyModOptionsOrganizer_WorkshopOpenFailed>
+  <LillyModOptionsOrganizer_OpenGitHub>Open this mod's GitHub page</LillyModOptionsOrganizer_OpenGitHub>
+  <LillyModOptionsOrganizer_GitHubOpenFailed>Could not open the GitHub page.</LillyModOptionsOrganizer_GitHubOpenFailed>
 </LanguageData>

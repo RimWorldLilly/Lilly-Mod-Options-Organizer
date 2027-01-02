@@ -477,7 +477,11 @@ namespace Lilly.ModOptionsOrganizer
             float actionY = rect.y + 29f;
             float actionRight = rect.xMax - 7f;
             Rect star = new Rect(actionRight - actionWidth, actionY, actionWidth, 18f);
-            Rect workshop = new Rect(star.x - actionGap - actionWidth, actionY, actionWidth, 18f);
+            string gitHubUrl = GetGitHubUrl(item);
+            bool hasGitHubUrl = !gitHubUrl.NullOrEmpty();
+            Rect gitHub = new Rect(star.x - actionGap - actionWidth, actionY, actionWidth, 18f);
+            Rect workshop = new Rect((hasGitHubUrl ? gitHub.x : star.x)
+                - actionGap - actionWidth, actionY, actionWidth, 18f);
             Rect folder = new Rect(workshop.x - actionGap - actionWidth, actionY, actionWidth, 18f);
             Rect editLabel = new Rect(folder.x - actionGap - actionWidth, actionY, actionWidth, 18f);
 
@@ -519,6 +523,14 @@ namespace Lilly.ModOptionsOrganizer
             TooltipHandler.TipRegion(workshop, workshopUrl.NullOrEmpty()
                 ? "LillyModOptionsOrganizer_WorkshopUnavailable".Translate()
                 : "LillyModOptionsOrganizer_OpenWorkshop".Translate());
+
+            if (hasGitHubUrl)
+            {
+                if (Widgets.ButtonText(gitHub, "G"))
+                    OpenGitHubPage(gitHubUrl);
+                TooltipHandler.TipRegion(gitHub,
+                    "LillyModOptionsOrganizer_OpenGitHub".Translate());
+            }
 
             bool isFavorite = owner.IsFavorite(item.PackageId);
             if (Widgets.ButtonText(star, isFavorite ? "★" : "☆"))
@@ -632,6 +644,33 @@ namespace Lilly.ModOptionsOrganizer
             return item.WorkshopUrl;
         }
 
+        private static string GetGitHubUrl(InstalledOption item)
+        {
+            if (item == null)
+                return string.Empty;
+            if (item.GitHubUrlResolved)
+                return item.GitHubUrl ?? string.Empty;
+
+            item.GitHubUrl = ResolveGitHubUrl(item);
+            item.GitHubUrlResolved = true;
+            return item.GitHubUrl;
+        }
+
+        private static string ResolveGitHubUrl(InstalledOption item)
+        {
+            ModMetaData metadata = item?.Metadata ?? item?.Handle?.Content?.ModMetaData;
+            string rawUrl = ReadMetadataString(metadata, "Url");
+            if (string.IsNullOrWhiteSpace(rawUrl)
+                || !Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out Uri uri)
+                || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+                return string.Empty;
+
+            string host = uri.Host;
+            bool isGitHub = string.Equals(host, "github.com", StringComparison.OrdinalIgnoreCase)
+                || host.EndsWith(".github.com", StringComparison.OrdinalIgnoreCase);
+            return isGitHub ? uri.AbsoluteUri : string.Empty;
+        }
+
         private static string ResolveWorkshopUrl(InstalledOption item)
         {
             ModMetaData metadata = item?.Metadata ?? item?.Handle?.Content?.ModMetaData;
@@ -719,6 +758,22 @@ namespace Lilly.ModOptionsOrganizer
             {
                 Log.Warning("[Lilly Mod Options Organizer] Could not open Steam Workshop page: " + exception);
                 Messages.Message("LillyModOptionsOrganizer_WorkshopOpenFailed".Translate(),
+                    MessageTypeDefOf.RejectInput, false);
+            }
+        }
+
+        private static void OpenGitHubPage(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return;
+            try
+            {
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch (Exception exception)
+            {
+                Log.Warning("[Lilly Mod Options Organizer] Could not open GitHub page: " + exception);
+                Messages.Message("LillyModOptionsOrganizer_GitHubOpenFailed".Translate(),
                     MessageTypeDefOf.RejectInput, false);
             }
         }
@@ -1756,6 +1811,8 @@ namespace Lilly.ModOptionsOrganizer
             public bool IconResolved;
             public string WorkshopUrl;
             public bool WorkshopUrlResolved;
+            public string GitHubUrl;
+            public bool GitHubUrlResolved;
             public string ModFolderPath;
             public bool ModFolderPathResolved;
             public string PackageId;

@@ -39,7 +39,7 @@ Lilly Mod Options Organizer는 설치된 모드들의 설정창을 한곳에서 
 • Organizer 즐겨찾기는 게임 중 메뉴 왼쪽의 Lilly Framework 즐겨찾기 패널에 등록됩니다. 게임 메뉴의 즐겨찾기 편집에서 변경한 선택도 Organizer 별표와 즐겨찾기 보기에 반영되며, 항목을 누르면 해당 모드의 원래 설정창을 엽니다.
 • 카테고리 E 버튼에서 이름과 배경색을 편집하며 글자색은 자동 대비로 표시됩니다.
 • 카테고리의 ≡ 핸들을 드래그해 같은 상위 카테고리 아래의 형제 순서를 바꿀 수 있습니다. 드래그 정렬은 계층 부모를 변경하지 않습니다.
-• 카드의 제작자 정보 행 오른쪽에 E(표시 이름 및 배경색 편집), F(설치 폴더), 창작마당 ↗, 즐겨찾기 버튼을 배치해 긴 모드 이름이 더 넓게 표시되도록 합니다.
+• 카드의 제작자 정보 행 오른쪽에 E(표시 이름 및 배경색 편집), F(설치 폴더), 창작마당 ↗, GitHub G(About.xml의 url이 GitHub 주소인 항목만 표시), 즐겨찾기 버튼을 배치해 긴 모드 이름이 더 넓게 표시되도록 합니다.
 • 작성자, 출처 또는 태그별로 카드를 그룹화하고, 이름·작성자·최근 사용·수동 순서로 정렬합니다.
 • 상단 체크박스로 항목이 하나뿐인 그룹들을 기타 그룹으로 합쳐 개별 그룹 제목과 세로 여백을 줄일 수 있습니다.
 • 카드 하단 태그 행 오른쪽의 + 버튼 또는 우클릭 메뉴로 태그 지정창을 바로 열고, 선택 태그 중 하나 이상(OR) 또는 모두(AND) 일치하도록 필터링할 수 있습니다.
@@ -71,7 +71,7 @@ Main features:
 • Organizer favorites are registered in Lilly Framework's favorites panel to the left of the in-game menu. Changes made in the menu's favorites editor are reflected by Organizer stars and its Favorites view, and each entry opens the mod's original settings window.
 • Category E buttons edit names and background colors with automatic text contrast.
 • Drag a category's ≡ handle to reorder it among siblings under the same parent. Reordering does not change its place in the category hierarchy.
-• The E (display name and background color), F (installation folder), Workshop ↗, and favorite actions are aligned at the right side of each card's author row, preserving more width for long mod titles.
+• The E (display name and background color), F (installation folder), Workshop ↗, optional GitHub G (shown only when About.xml's url is a GitHub address), and favorite actions are aligned at the right side of each card's author row, preserving more width for long mod titles.
 • Group cards by author, source or tag, and sort by manual order, name, author or recent use.
 • Use the toolbar checkbox to combine groups containing a single entry into one Other group, reducing isolated headers and vertical gaps.
 • Open tag assignment from the + button at the right end of each card's tag row or the context menu; filter by any selected tag (OR) or all selected tags (AND).
